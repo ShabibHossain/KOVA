@@ -17,6 +17,10 @@ buf  resb 65536
 num  resb 16
 vptr resq 256           ; variable names (pointer into buf)
 vlen resq 256           ; and their lengths
+depth  resq 1           ; open if blocks
+nlabel resq 1
+bstack resq 64          ; label id per open if
+belse  resb 64          ; did it get an else?
 
 section .text
 _start:
@@ -54,6 +58,25 @@ line:
     je skip
     cmp al, '/'
     je skip
+    cmp word [rbx], "if"
+    jne .not_if
+    cmp byte [rbx+2], '<'
+    je do_if
+.not_if:
+    cmp dword [rbx], "else"
+    jne .not_else
+    mov al, [rbx+4]
+    call isend
+    je do_else
+.not_else:
+    cmp word [rbx], "en"
+    jne .not_end
+    cmp byte [rbx+2], 'd'
+    jne .not_end
+    mov al, [rbx+3]
+    call isend
+    je do_end
+.not_end:
     cmp dword [rbx], "show"
     jne assign
     cmp byte [rbx+4], '<'
@@ -162,6 +185,111 @@ term:
     say "]"
     ret
 
+; if<a OP b>   . equals  , not equals  } greater  { less  }. >=  {. <=
+do_if:
+    add rbx, 3
+    say "mov ax, "
+    call term
+    say 10
+    mov al, [rbx]
+    inc rbx
+    mov ah, al
+    cmp al, '.'
+    je .got
+    cmp al, ','
+    je .got
+    cmp al, '}'
+    je .maybe
+    cmp al, '{'
+    jne bad
+.maybe:
+    cmp byte [rbx], '.'
+    jne .got
+    inc rbx
+    or ah, 128          ; "or equal"
+.got:
+    movzx eax, ah
+    push rax
+    say "mov cx, "
+    call term
+    say 10,"cmp ax, cx",10
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    pop rax             ; jump away when the test is FALSE
+    cmp al, '.'
+    je .eq
+    cmp al, ','
+    je .ne
+    cmp al, '}'
+    je .gt
+    cmp al, '{'
+    je .lt
+    cmp al, '}' | 128
+    je .ge
+    say "ja"
+    jmp .label
+.eq:
+    say "jne"
+    jmp .label
+.ne:
+    say "je"
+    jmp .label
+.gt:
+    say "jbe"
+    jmp .label
+.lt:
+    say "jae"
+    jmp .label
+.ge:
+    say "jb"
+.label:
+    mov rax, [depth]
+    cmp rax, 64
+    jae bad
+    mov rcx, [nlabel]
+    inc rcx
+    mov [nlabel], rcx
+    mov [bstack+rax*8], rcx
+    mov byte [belse+rax], 0
+    inc qword [depth]
+    say " if_f"
+    call topid
+    say 10
+    jmp endline
+
+do_else:
+    mov rax, [depth]
+    test rax, rax
+    jz bad
+    cmp byte [belse+rax-1], 0
+    jne bad
+    mov byte [belse+rax-1], 1
+    say "jmp if_e"
+    call topid
+    say 10,"if_f"
+    call topid
+    say ":",10
+    add rbx, 4
+    jmp endline
+
+do_end:
+    mov rax, [depth]
+    test rax, rax
+    jz bad
+    cmp byte [belse+rax-1], 0
+    je .noelse
+    say "if_e"
+    jmp .close
+.noelse:
+    say "if_f"
+.close:
+    call topid
+    say ":",10
+    dec qword [depth]
+    add rbx, 3
+    jmp endline
+
 ; show<!text!>  or  show<name>
 show:
     add rbx, 5
@@ -249,6 +377,8 @@ indent:
 
 ; ---- runtime code and variables ----
 done:
+    cmp qword [depth], 0
+    jne noend
     say "h: hlt",10,"jmp h",10
     say "divzero: call print",10,"db 'divide by 0', 0",10,"jmp h",10
     say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
@@ -273,6 +403,36 @@ finish:
     syscall
 
 ; ---- helpers ----
+; ZF set if al can follow a bare keyword
+isend:
+    cmp al, 0
+    je .r
+    cmp al, ' '
+    je .r
+    cmp al, 9
+    je .r
+    cmp al, 10
+    je .r
+    cmp al, 13
+    je .r
+    cmp al, '/'
+.r: ret
+
+topid:
+    mov rax, [depth]
+    mov rax, [bstack+rax*8-8]
+    jmp number
+
+noend:
+    mov eax, 1
+    mov edi, 2
+    lea rsi, [endmsg]
+    mov edx, endlen
+    syscall
+    mov eax, 60
+    mov edi, 1
+    syscall
+
 ; read a name at rbx -> rsi = start, rcx = length
 ident:
     mov rsi, rbx
@@ -376,3 +536,5 @@ bad:
 section .data
 errmsg db "kova: bad line: "
 errlen equ $-errmsg
+endmsg db "kova: if without end",10
+endlen equ $-endmsg

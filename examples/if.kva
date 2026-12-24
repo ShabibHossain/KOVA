@@ -1,0 +1,25 @@
+x-?7?
+if<x}?5?>
+    show<!big!>
+else
+    show<!WRONG!>
+end
+if<x{?5?>
+    show<!WRONG!>
+else
+    show<!not small!>
+end
+if<x.?7?>
+    show<!equals!>
+end
+if<x,?7?>
+    show<!WRONG!>
+end
+if<x}.?7?>
+    show<!at least 7!>
+    if<x{.?6?>
+        show<!WRONG!>
+    else
+        show<!nested ok!>
+    end
+end

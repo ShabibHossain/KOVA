@@ -3,7 +3,7 @@
 My own programming language, with a compiler written from scratch in x86-64 assembly.
 The goal is KOVA OS: an operating system written in Kova.
 
-Status: text, number variables and math work, and compile to a bootable image.
+Status: text, number variables, math and if/else work, and compile to a bootable image.
 
 ## Layout
 - `compiler/` the Kova compiler (assembly)
