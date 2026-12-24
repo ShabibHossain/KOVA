@@ -150,10 +150,7 @@ assign:
     cmp word [rbx+4], "t<"
     jne .plain
     add rbx, 6
-    call fname
-    say "call fn_"
-    call name
-    say 10
+    call callfn
     jmp store
 .plain:
     cmp byte [rbx], '!'
@@ -386,12 +383,18 @@ do_forge:               ; forge<name> ... seal
     add rbx, 6
     mov al, 5
     call newblock
-    call fname
+    call ident
+    test rcx, rcx
+    jz bad
+    mov r8, rsi
+    mov r9, rcx
     say "jmp q_"
     call topid
     say 10,"fn_"
     call name
-    say ":",10
+    say ":",10,"pop dx",10
+    call params
+    say "push dx",10
     jmp endline
 
 do_seal:
@@ -421,11 +424,65 @@ do_take:                ; take<value>  (returns from the function)
 
 do_grant:
     add rbx, 6
-    call fname
+    call callfn
+    jmp endline
+
+; forge<name a b>: pop each parameter, last one first
+params:
+    call skipsp
+    cmp byte [rbx], '>'
+    je .done
+    call ident
+    test rcx, rcx
+    jz bad
+    push rsi
+    push rcx
+    call params
+    pop r9
+    pop r8
+    call find
+    cmp rax, -1
+    jne .have
+    cmp r14, 256
+    jae bad
+    mov [vptr+r14*8], r8
+    mov [vlen+r14*8], r9
+    mov rax, r14
+    inc r14
+.have:
+    cmp byte [vtype+rax], 0
+    jne bad
+    say "pop word [v_"
+    call name
+    say "]",10
+    ret
+.done:
+    inc rbx
+    ret
+
+; grant<name ?1? x>: push every argument, then call
+callfn:
+    call ident
+    test rcx, rcx
+    jz bad
+    push rsi
+    push rcx
+.arg:
+    call skipsp
+    cmp byte [rbx], '>'
+    je .go
+    say "mov ax, "
+    call term
+    say 10,"push ax",10
+    jmp .arg
+.go:
+    inc rbx
+    pop r9
+    pop r8
     say "call fn_"
     call name
     say 10
-    jmp endline
+    ret
 
 ; name> -> r8/r9
 fname:

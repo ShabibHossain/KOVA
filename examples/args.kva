@@ -1,0 +1,20 @@
+forge<add a b>
+    t-a-b
+    take<t>
+seal
+forge<sub3 x y z>
+    t-x+y
+    t-t+z
+    take<t>
+seal
+forge<hi>
+    show<!hi!>
+seal
+r-grant<add ?2? ?3?>
+show<r>
+n-?10?
+r-grant<add n ?5?>
+show<r>
+r-grant<sub3 ?20? ?5? ?3?>
+show<r>
+grant<hi>
