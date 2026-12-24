@@ -1,11 +1,11 @@
-/ desktop.kvex - drag windows by the title bar, START for the menu, q quits
+/ desktop.kvex - Cinnamon style desktop, 1024x768
 / remember: - adds, + subtracts, \ multiplies, * divides
+/ win: 1 shown, 0 minimized, 2 closed
 gfx>
 mouse>
-ax-?20?
-ay-?20?
-bx-?110?
-by-?90?
+wx-?220?
+wy-?160?
+win-?1?
 drag-?0?
 down-?0?
 menu-?0?
@@ -14,109 +14,122 @@ keep<alive.?1?>
     mx-mousex>
     my-mousey>
     mb-mouseb>
-
     if<mb.?0?>
         down-?0?
         drag-?0?
     end
     if<mb.?1? anb down.?0?>
         down-?1?
-        if<menu.?1?>
-            menu-?0?
-            if<mx{?90? anb my}.?160? anb my{?186?>
-                alive-?0?
+        hit-?0?
+        if<menu.?1? anb mx{?260? anb my}.?600? anb my{?728?>
+            hit-?1?
+            if<my{?664?>
+                win-?1?
+            else
+                if<my}.?680?>
+                    alive-?0?
+                end
             end
-        else
-            if<my}.?186? anb mx{?46?>
+        end
+        menuwas-menu
+        menu-?0?
+        if<hit.?0? anb my}.?728?>
+            hit-?1?
+            if<mx{?110? anb menuwas.?0?>
                 menu-?1?
             end
-            / second window is on top, so check it first
-            r-bx-?180?
-            s-by-?12?
-            if<mx}.bx anb mx{r anb my}.by anb my{s>
-                drag-?2?
-                ox-mx+bx
-                oy-my+by
-            end
-            r-ax-?170?
-            s-ay-?12?
-            if<drag.?0? anb mx}.ax anb mx{r anb my}.ay anb my{s>
-                drag-?1?
-                ox-mx+ax
-                oy-my+ay
+            if<mx}.?120? anb mx{?320? anb win{?2?>
+                win-?1?-win
             end
         end
-    end
-
-    nx-?0?
-    ny-?0?
-    if<mx}ox>
-        nx-mx+ox
-    end
-    if<my}oy>
-        ny-my+oy
+        r-wx-?560?
+        s-wy-?32?
+        if<hit.?0? anb win.?1? anb mx}.wx anb mx{r anb my}.wy anb my{s>
+            c-wx-?528?
+            n-wx-?496?
+            if<mx}.c>
+                win-?2?
+            else
+                if<mx}.n>
+                    win-?0?
+                else
+                    drag-?1?
+                    ox-mx+wx
+                    oy-my+wy
+                end
+            end
+        end
     end
     if<drag.?1?>
-        ax-nx
-        ay-ny
-        if<ax}?150?>
-            ax-?150?
+        wx-?0?
+        wy-?0?
+        if<mx}ox>
+            wx-mx+ox
         end
-        if<ay}?116?>
-            ay-?116?
+        if<my}oy>
+            wy-my+oy
         end
-    end
-    if<drag.?2?>
-        bx-nx
-        by-ny
-        if<bx}?140?>
-            bx-?140?
+        if<wx}?464?>
+            wx-?464?
         end
-        if<by}?126?>
-            by-?126?
+        if<wy}?368?>
+            wy-?368?
         end
     end
 
     / wallpaper
-    box<?0? ?0? ?320? ?200? ?1?>
-    / window 1
-    box<ax ay ?170? ?70? ?15?>
-    box<ax ay ?170? ?12? ?9?>
-    u-ax-?4?
-    v-ay-?2?
-    label<u v ?0? !Welcome!>
-    v-ay-?22?
-    label<u v ?0? !This is KOVA OS!>
-    v-ay-?36?
-    label<u v ?0? !written in Kova!>
-    / window 2
-    box<bx by ?180? ?60? ?15?>
-    box<bx by ?180? ?12? ?9?>
-    u-bx-?4?
-    v-by-?2?
-    label<u v ?0? !Apps!>
-    v-by-?22?
-    label<u v ?0? !quit, then type!>
-    v-by-?36?
-    label<u v ?0? !snake or calc!>
-    / taskbar and menu
-    box<?0? ?186? ?320? ?14? ?7?>
-    box<?0? ?186? ?46? ?14? ?2?>
-    label<?3? ?189? ?0? !START!>
-    if<menu.?1?>
-        box<?0? ?160? ?90? ?26? ?7?>
-        label<?8? ?169? ?0? !Exit!>
+    box<?0? ?0? ?1024? ?768? ?1?>
+    if<win.?1?>
+        / shadow, body, title bar
+        u-wx-?8?
+        v-wy-?8?
+        box<u v ?560? ?360? ?8?>
+        box<wx wy ?560? ?360? ?15?>
+        box<wx wy ?560? ?32? ?8?>
+        u-wx-?12?
+        v-wy-?8?
+        label<u v ?15? !Welcome to KOVA OS!>
+        u-wx-?528?
+        box<u wy ?32? ?32? ?4?>
+        u-u-?12?
+        label<u v ?15? !x!>
+        u-wx-?496?
+        box<u wy ?32? ?32? ?7?>
+        u-u-?12?
+        label<u v ?0? !_!>
+        u-wx-?32?
+        v-wy-?64?
+        label<u v ?0? !This desktop is written in Kova.!>
+        v-wy-?96?
+        label<u v ?0? !Drag the title bar to move this window.!>
+        v-wy-?128?
+        label<u v ?0? !_ minimizes, x closes. Reopen it from Menu.!>
+        v-wy-?160?
+        label<u v ?0? !Press q to go back to the shell.!>
     end
-    / mouse pointer
+    / panel
+    box<?0? ?728? ?1024? ?40? ?8?>
+    box<?0? ?728? ?110? ?40? ?2?>
+    label<?36? ?740? ?15? !Menu!>
+    if<win{?2?>
+        box<?120? ?732? ?200? ?32? ?7?>
+        label<?132? ?740? ?0? !Welcome!>
+    end
+    if<menu.?1?>
+        box<?0? ?600? ?260? ?128? ?7?>
+        label<?20? ?624? ?0? !Welcome window!>
+        label<?20? ?696? ?0? !Exit to shell!>
+    end
+    / mouse pointer: white arrow
     cy-my
     n-?1?
-    spin<?8?>
-        box<mx cy n ?1? ?14?>
+    spin<?16?>
+        box<mx cy n ?1? ?15?>
+        box<mx cy ?1? ?1? ?0?>
         cy-cy-?1?
         n-n-?1?
     stop
     flip>
-
     k-key>
     if<k.?113?>
         alive-?0?

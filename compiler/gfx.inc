@@ -1,103 +1,141 @@
-; Kova's graphics and mouse runtime. Mode 13h, 320x200, drawn off screen at 0x1000:0.
-gfxon:  mov ax, 0x13
+; Kova's graphics and mouse runtime. 1024x768, 256 colours.
+; Drawn off screen at 1 MB, then copied to the video card (unreal mode).
+BACK equ 0x100000
+gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000
+        mov cx, 0x105
+        xor bx, bx
+        mov es, bx
+        mov di, 0x1000
         int 0x10
-        mov ax, 0x1130          ; BIOS 8x8 font
-        mov bh, 3
+        mov eax, [0x1028]
+        mov [lfb], eax
+        mov ax, 0x4F02
+        mov bx, 0x4105
+        int 0x10
+        mov ax, 0x1130          ; BIOS 8x16 font
+        mov bh, 6
         int 0x10
         mov [font], bp
         mov [font+2], es
+        in al, 0x92             ; A20 on
+        or al, 2
+        and al, 0xFE
+        out 0x92, al
         xor ax, ax
         mov es, ax
         ret
 
-flip:   push ds
-        mov ax, 0x1000
-        mov ds, ax
-        mov ax, 0xA000
-        mov es, ax
-        xor si, si
-        xor di, di
-        mov cx, 32000
-        rep movsw
-        pop ds
-        xor ax, ax
-        mov es, ax
+unreal: push eax                ; give fs a 4 GB limit
+        push bx
+        cli
+        lgdt [gdtr]
+        mov eax, cr0
+        or al, 1
+        mov cr0, eax
+        jmp $+2
+        mov bx, 8
+        mov fs, bx
+        and al, 0xFE
+        mov cr0, eax
+        jmp $+2
         sti
-        hlt                     ; wait for the mouse, a key or the timer
+        pop bx
+        pop eax
+        ret
+gdt:    dq 0, 0x00CF92000000FFFF
+gdtr:   dw 15
+        dd gdt
+
+flip:   call unreal
+        mov esi, BACK
+        mov edi, [lfb]
+        mov ecx, 1024*768/4
+.c:     mov eax, [fs:esi]
+        mov [fs:edi], eax
+        add esi, 4
+        add edi, 4
+        dec ecx
+        jnz .c
+        sti
+        hlt
         ret
 
-gbox:   pusha                   ; gx gy gw gh gc, clipped to the screen
-        push es
-        mov ax, 0x1000
-        mov es, ax
-        mov al, [gc]
-        mov bx, [gy]
-        mov dx, [gh]
-.row:   test dx, dx
-        jz .done
-        cmp bx, 200
+gbox:   pushad                  ; gx gy gw gh gc, clipped
+        call unreal
+        movzx ebx, word [gy]
+        movzx edx, word [gh]
+        movzx esi, word [gx]
+        movzx ebp, word [gw]
+        cmp esi, 1024
         jae .done
-        imul di, bx, 320
-        add di, [gx]
-        mov cx, [gx]
-        mov si, [gw]
-.px:    test si, si
-        jz .next
-        cmp cx, 320
-        jae .next
-        stosb
-        inc cx
-        dec si
-        jmp .px
-.next:  inc bx
-        dec dx
+        mov eax, 1024
+        sub eax, esi
+        cmp ebp, eax
+        jbe .w
+        mov ebp, eax
+.w:     test ebp, ebp
+        jz .done
+        mov al, [gc]
+.row:   test edx, edx
+        jz .done
+        cmp ebx, 768
+        jae .done
+        mov edi, ebx
+        shl edi, 10
+        add edi, esi
+        add edi, BACK
+        mov ecx, ebp
+.px:    mov [fs:edi], al
+        inc edi
+        dec ecx
+        jnz .px
+        inc ebx
+        dec edx
         jmp .row
-.done:  pop es
-        popa
+.done:  popad
         ret
 
-glabel: pop si                  ; text follows the call
+glabel: pop si
         call gtext
         jmp si
 
-gtext:  push es                 ; si = text, gx gy gc; leaves si after the 0
-        mov ax, 0x1000
-        mov es, ax
+gtext:  call unreal             ; si = text, gx gy gc; leaves si after the 0
         mov cx, [gx]
 .ch:    lodsb
         test al, al
         jz .done
-        cmp cx, 312
+        cmp cx, 1016
         ja .ch
-        cmp word [gy], 192
+        cmp word [gy], 752
         ja .ch
         movzx bx, al
-        and bl, 127
-        shl bx, 3
-        imul di, [gy], 320
-        add di, cx
+        shl bx, 4
+        movzx edi, word [gy]
+        shl edi, 10
+        movzx eax, cx
+        add edi, eax
+        add edi, BACK
         mov dl, [gc]
         push ds
         lds bp, [font]
         add bp, bx
-        mov bx, 8
+        mov bx, 16
 .line:  mov al, [ds:bp]
         mov dh, 8
 .bit:   shl al, 1
         jnc .skip
-        mov [es:di], dl
-.skip:  inc di
+        mov [fs:edi], dl
+.skip:  inc edi
         dec dh
         jnz .bit
-        add di, 312
+        add edi, 1016
         inc bp
         dec bx
         jnz .line
         pop ds
         add cx, 8
         jmp .ch
-.done:  pop es
-        ret
+.done:  ret
 
 mouseon:
         mov ax, 0xC205
@@ -137,9 +175,9 @@ mousecb:                        ; called by the BIOS on every movement
 .x:     add ax, [cs:mx]
         jns .x1
         xor ax, ax
-.x1:    cmp ax, 319
+.x1:    cmp ax, 1023
         jle .x2
-        mov ax, 319
+        mov ax, 1023
 .x2:    mov [cs:mx], ax
         mov al, [bp+8]
         mov ah, 0
@@ -150,9 +188,9 @@ mousecb:                        ; called by the BIOS on every movement
         add ax, [cs:my]
         jns .y1
         xor ax, ax
-.y1:    cmp ax, 199
+.y1:    cmp ax, 767
         jle .y2
-        mov ax, 199
+        mov ax, 767
 .y2:    mov [cs:my], ax
         pop bx
         pop ax
@@ -164,7 +202,8 @@ gy dw 0
 gw dw 0
 gh dw 0
 gc dw 0
-mx dw 160
-my dw 100
+mx dw 512
+my dw 384
 mb dw 0
 font dd 0
+lfb dd 0
