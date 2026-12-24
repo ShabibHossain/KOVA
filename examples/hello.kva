@@ -1,0 +1,8 @@
+show<!Kova is alive!>
+age-?24?   / a number
+show<age>
+age-?65535?
+show<age>
+zero-?0?
+show<zero>
+show<!done\!!>

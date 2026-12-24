@@ -1,4 +1,4 @@
-SRC ?= os/kernel.kova
+SRC ?= os/kernel.kva
 
 all: build/os.bin
 

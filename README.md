@@ -9,10 +9,10 @@ Status: the compiler handles `show<!text!>` and produces a bootable image.
 - `compiler/` the Kova compiler (assembly)
 - `os/` KOVA OS (Kova)
 - `examples/` sample programs
-- `docs/spec.kova` language spec
+- `docs/spec.kva` language spec
 
 ## Run
 Needs nasm, ld, make and qemu.
 
     make run
-    make run SRC=examples/hello.kova
+    make run SRC=examples/hello.kva

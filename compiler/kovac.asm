@@ -1,26 +1,27 @@
+; kovac - the Kova compiler. Reads .kva on stdin, writes NASM boot sector code.
 default rel
 global _start
 
+%macro say 1+
 section .data
-head:
-    db "bits 16",10,"org 0x7c00",10
-    db "xor ax, ax",10,"mov ds, ax",10,"cld",10
-    db "mov si, msg",10
-    db "p: lodsb",10,"test al, al",10,"jz h",10
-    db "mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp p",10
-    db "h: hlt",10,"jmp h",10,"msg:",10
-headlen equ $-head
-tail:
-    db "db 0",10,"times 510-($-$$) db 0",10,"dw 0xaa55",10
-taillen equ $-tail
+%%s: db %1
+%%e:
+section .text
+    lea rsi, [%%s]
+    mov edx, %%e-%%s
+    call write
+%endmacro
 
 section .bss
-buf resb 65536
-num resb 8
+buf  resb 65536
+num  resb 16
+vptr resq 256           ; variable names (pointer into buf)
+vlen resq 256           ; and their lengths
 
 section .text
 _start:
     xor r12, r12
+    xor r14, r14        ; variable count
 read:
     xor eax, eax
     xor edi, edi
@@ -34,12 +35,12 @@ read:
     add r12, rax
     jmp read
 ready:
-    lea rsi, [head]
-    mov edx, headlen
-    call write
+    say "bits 16",10,"org 0x7c00",10,"xor ax, ax",10,"mov ds, ax",10,"mov ss, ax",10,"mov sp, 0x7c00",10,"cld",10
     lea rbx, [buf]
+
+; ---- one line of Kova ----
 line:
-    mov r13, rbx        ; remember line start
+    mov r13, rbx
     mov al, [rbx]
     test al, al
     jz done
@@ -54,10 +55,63 @@ line:
     cmp al, '/'
     je skip
     cmp dword [rbx], "show"
+    jne assign
+    cmp byte [rbx+4], '<'
+    je show
+
+; name-?123?
+assign:
+    call ident
+    test rcx, rcx
+    jz bad
+    mov r8, rsi
+    mov r9, rcx
+    cmp word [rbx], "-?"
     jne bad
-    cmp word [rbx+4], "<!"
+    add rbx, 2
+    xor r10d, r10d      ; value
+    mov r15, rbx
+digits:
+    movzx eax, byte [rbx]
+    sub eax, '0'
+    cmp eax, 9
+    ja digits_end
+    imul r10d, r10d, 10
+    add r10d, eax
+    cmp r10d, 65535
+    ja bad
+    inc rbx
+    jmp digits
+digits_end:
+    cmp rbx, r15
+    je bad
+    cmp byte [rbx], '?'
     jne bad
-    add rbx, 6
+    inc rbx
+    call find
+    cmp rax, -1
+    jne store
+    cmp r14, 256
+    jae bad
+    mov [vptr+r14*8], r8
+    mov [vlen+r14*8], r9
+    inc r14
+store:
+    say "mov word [v_"
+    call name
+    say "], "
+    mov eax, r10d
+    call number
+    say 10
+    jmp endline
+
+; show<!text!>  or  show<name>
+show:
+    add rbx, 5
+    cmp byte [rbx], '!'
+    jne showvar
+    inc rbx
+    say "call print",10
 char:
     mov al, [rbx]
     test al, al
@@ -75,16 +129,55 @@ quote:
     cmp al, '!'
     jne put
     cmp byte [rbx+1], '>'
-    je newline
+    je string_end
 put:
     call emit
     inc rbx
     jmp char
-newline:
+string_end:
+    add rbx, 2
     mov al, 13
     call emit
     mov al, 10
     call emit
+    xor eax, eax
+    call emit
+    jmp endline
+showvar:
+    call ident
+    test rcx, rcx
+    jz bad
+    mov r8, rsi
+    mov r9, rcx
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    call find
+    cmp rax, -1
+    je bad              ; unknown variable
+    say "mov ax, [v_"
+    call name
+    say "]",10,"call printnum",10
+
+; only spaces or a comment may follow a statement
+endline:
+    mov al, [rbx]
+    test al, al
+    jz done
+    cmp al, 10
+    je skip
+    cmp al, '/'
+    je skip
+    cmp al, ' '
+    je trail
+    cmp al, 9
+    je trail
+    cmp al, 13
+    jne bad
+trail:
+    inc rbx
+    jmp endline
+
 skip:
     mov al, [rbx]
     test al, al
@@ -96,38 +189,104 @@ skip:
 indent:
     inc rbx
     jmp line
+
+; ---- runtime code and variables ----
 done:
-    lea rsi, [tail]
-    mov edx, taillen
+    say "h: hlt",10,"jmp h",10
+    say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
+    say "printnum: mov bx, 10",10,"xor cx, cx",10,".d: xor dx, dx",10,"div bx",10,"push dx",10,"inc cx",10,"test ax, ax",10,"jnz .d",10
+    say ".o: pop ax",10,"add al, '0'",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"loop .o",10
+    say "mov ax, 0x0e0d",10,"int 0x10",10,"mov al, 10",10,"int 0x10",10,"ret",10
+    xor r15, r15
+vars:
+    cmp r15, r14
+    jae finish
+    say "v_"
+    mov rsi, [vptr+r15*8]
+    mov rdx, [vlen+r15*8]
     call write
+    say ": dw 0",10
+    inc r15
+    jmp vars
+finish:
+    say "times 510-($-$$) db 0",10,"dw 0xaa55",10
     mov eax, 60
     xor edi, edi
     syscall
 
+; ---- helpers ----
+; read a name at rbx -> rsi = start, rcx = length
+ident:
+    mov rsi, rbx
+.l: mov al, [rbx]
+    cmp al, '_'
+    je .ok
+    mov dl, al
+    or dl, 32
+    sub dl, 'a'
+    cmp dl, 25
+    jbe .ok
+    cmp rbx, rsi
+    je .end
+    sub al, '0'
+    cmp al, 9
+    ja .end
+.ok:
+    inc rbx
+    jmp .l
+.end:
+    mov rcx, rbx
+    sub rcx, rsi
+    ret
+
+; look up name r8/r9 -> rax = index or -1
+find:
+    xor eax, eax
+.l: cmp rax, r14
+    jae .no
+    cmp [vlen+rax*8], r9
+    jne .next
+    mov rsi, r8
+    mov rdi, [vptr+rax*8]
+    mov rcx, r9
+    repe cmpsb
+    je .yes
+.next:
+    inc rax
+    jmp .l
+.no:
+    mov rax, -1
+.yes:
+    ret
+
+name:
+    mov rsi, r8
+    mov rdx, r9
+    jmp write
+
 ; al = byte, prints "db N"
 emit:
-    movzx eax, al
-    lea rdi, [num+7]
-    mov byte [rdi], 10
+    movzx r10d, al
+    say "db "
+    mov eax, r10d
+    call number
+    say 10
+    ret
+
+; print eax in decimal
+number:
+    lea rdi, [num+16]
     mov ecx, 10
-digit:
-    xor edx, edx
+.d: xor edx, edx
     div ecx
     add dl, '0'
     dec rdi
     mov [rdi], dl
     test eax, eax
-    jnz digit
-    sub rdi, 3
-    mov byte [rdi], 'd'
-    mov byte [rdi+1], 'b'
-    mov byte [rdi+2], ' '
+    jnz .d
     mov rsi, rdi
-    lea rdx, [num+8]
+    lea rdx, [num+16]
     sub rdx, rdi
-    call write
-    ret
-
 write:
     mov eax, 1
     mov edi, 1
@@ -142,15 +301,13 @@ bad:
     mov edx, errlen
     syscall
     xor edx, edx
-count:
-    mov al, [r13+rdx]
+.n: mov al, [r13+rdx]
     test al, al
-    jz print
+    jz .p
     inc rdx
     cmp al, 10
-    jne count
-print:
-    mov eax, 1
+    jne .n
+.p: mov eax, 1
     mov edi, 2
     mov rsi, r13
     syscall
