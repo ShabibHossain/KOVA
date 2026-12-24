@@ -1,0 +1,15 @@
+a-?1?-?1?       / add
+show<a>
+b-?9?+?4?       / subtract
+show<b>
+c-?3?\?2?       / multiply
+show<c>
+d-?6?*?2?       / divide
+show<d>
+e-a-b\c         / left to right
+show<e>
+e-e-?1?
+show<e>
+zero-?0?
+f-e*zero
+show<!not reached!>

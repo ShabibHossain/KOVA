@@ -59,51 +59,108 @@ line:
     cmp byte [rbx+4], '<'
     je show
 
-; name-?123?
+; name-term [op term]...   (left to right, inverted: - adds, + subtracts, \ multiplies, * divides)
 assign:
     call ident
     test rcx, rcx
     jz bad
-    mov r8, rsi
-    mov r9, rcx
-    cmp word [rbx], "-?"
+    cmp byte [rbx], '-'
     jne bad
-    add rbx, 2
-    xor r10d, r10d      ; value
-    mov r15, rbx
-digits:
+    inc rbx
+    push rsi            ; target name
+    push rcx
+    say "mov ax, "
+    call term
+    say 10
+ops:
     movzx eax, byte [rbx]
-    sub eax, '0'
-    cmp eax, 9
-    ja digits_end
-    imul r10d, r10d, 10
-    add r10d, eax
-    cmp r10d, 65535
-    ja bad
+    cmp al, '-'
+    je operand
+    cmp al, '+'
+    je operand
+    cmp al, '\'
+    je operand
+    cmp al, '*'
+    jne store
+operand:
     inc rbx
-    jmp digits
-digits_end:
-    cmp rbx, r15
-    je bad
-    cmp byte [rbx], '?'
-    jne bad
-    inc rbx
+    push rax
+    say "mov cx, "
+    call term
+    say 10
+    pop rax
+    cmp al, '-'
+    je op_add
+    cmp al, '+'
+    je op_sub
+    cmp al, '\'
+    je op_mul
+    say "xor dx, dx",10,"test cx, cx",10,"jz divzero",10,"div cx",10
+    jmp ops
+op_add:
+    say "add ax, cx",10
+    jmp ops
+op_sub:
+    say "sub ax, cx",10
+    jmp ops
+op_mul:
+    say "mul cx",10
+    jmp ops
+store:
+    pop r9
+    pop r8
     call find
     cmp rax, -1
-    jne store
+    jne known
     cmp r14, 256
     jae bad
     mov [vptr+r14*8], r8
     mov [vlen+r14*8], r9
     inc r14
-store:
-    say "mov word [v_"
+known:
+    say "mov [v_"
     call name
-    say "], "
-    mov eax, r10d
-    call number
-    say 10
+    say "], ax",10
     jmp endline
+
+; ?123? or a variable name -> prints the NASM operand
+term:
+    cmp byte [rbx], '?'
+    jne .var
+    inc rbx
+    xor r10d, r10d
+    mov r15, rbx
+.d: movzx eax, byte [rbx]
+    sub eax, '0'
+    cmp eax, 9
+    ja .end
+    imul r10d, r10d, 10
+    add r10d, eax
+    cmp r10d, 65535
+    ja bad
+    inc rbx
+    jmp .d
+.end:
+    cmp rbx, r15
+    je bad
+    cmp byte [rbx], '?'
+    jne bad
+    inc rbx
+    mov eax, r10d
+    jmp number
+.var:
+    call ident
+    test rcx, rcx
+    jz bad
+    mov r8, rsi
+    mov r9, rcx
+    call find
+    cmp rax, -1
+    je bad
+    say "[v_"
+    call name
+    say "]"
+    ret
 
 ; show<!text!>  or  show<name>
 show:
@@ -193,6 +250,7 @@ indent:
 ; ---- runtime code and variables ----
 done:
     say "h: hlt",10,"jmp h",10
+    say "divzero: call print",10,"db 'divide by 0', 0",10,"jmp h",10
     say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
     say "printnum: mov bx, 10",10,"xor cx, cx",10,".d: xor dx, dx",10,"div bx",10,"push dx",10,"inc cx",10,"test ax, ax",10,"jnz .d",10
     say ".o: pop ax",10,"add al, '0'",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"loop .o",10
