@@ -40,6 +40,11 @@ read:
     jmp read
 ready:
     say "bits 16",10,"org 0x7c00",10,"xor ax, ax",10,"mov ds, ax",10,"mov ss, ax",10,"mov sp, 0x7c00",10,"cld",10
+    ; the BIOS loads only this sector, so load the next 64 (32 KiB) ourselves
+    say "mov si, dap",10,"mov ah, 0x42",10,"int 0x13",10,"jc diskfail",10,"jmp main",10
+    say "diskfail: mov ax, 0x0e45",10,"int 0x10",10,"hlt",10,"jmp diskfail",10
+    say "dap: db 16, 0",10,"dw 64, 0x7e00, 0",10,"dq 1",10
+    say "times 510-($-$$) db 0",10,"dw 0xaa55",10,"main:",10
     lea rbx, [buf]
 
 ; ---- one line of Kova ----
@@ -397,7 +402,7 @@ vars:
     inc r15
     jmp vars
 finish:
-    say "times 510-($-$$) db 0",10,"dw 0xaa55",10
+    say "times 512+64*512-($-$$) db 0",10
     mov eax, 60
     xor edi, edi
     syscall
