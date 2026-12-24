@@ -1,0 +1,99 @@
+/ snake.kvex  -  wasd to move, q to quit
+/ remember: - adds, + subtracts, \ multiplies, * divides
+/ screen cells start at 753664, body x list at 24576, body y list at 24832
+wipe>
+show<!SNAKE   wasd move   q quit!>
+x-?40?
+y-?12?
+d-?0?
+h-?0?
+t-?0?
+score-?0?
+alive-?1?
+grow-?3?
+food-?1?
+poke<?24576? ?40?>
+poke<?24832? ?12?>
+keep<alive.?1?>
+    if<food.?1?>
+        keep<food.?1?>
+            fx-rand<?80?>
+            fy-rand<?24?>
+            fy-fy-?1?
+            f-fy\?80?-fx\?2?
+            c-peek<?753664?-f>
+            if<c,?35?>
+                poke<?753664?-f ?42?>
+                food-?0?
+            end
+        stop
+    end
+    nap<?2?>
+    k-key>
+    if<k.?97? anb d,?0?>
+        d-?1?
+    end
+    if<k.?100? anb d,?1?>
+        d-?0?
+    end
+    if<k.?119? anb d,?3?>
+        d-?2?
+    end
+    if<k.?115? anb d,?2?>
+        d-?3?
+    end
+    if<k.?113?>
+        alive-?0?
+    end
+    if<d.?0?>
+        x-x-?1?
+    end
+    if<d.?1?>
+        x-x+?1?
+    end
+    if<d.?2?>
+        y-y+?1?
+    end
+    if<d.?3?>
+        y-y-?1?
+    end
+    if<grow.?0?>
+        tx-peek<?24576?-t>
+        ty-peek<?24832?-t>
+        o-ty\?80?-tx\?2?
+        poke<?753664?-o ?32?>
+        t-t-?1?
+        if<t.?256?>
+            t-?0?
+        end
+    else
+        grow-grow+?1?
+    end
+    if<x.?80? ro x.?65535? ro y.?0? ro y.?25?>
+        alive-?0?
+    end
+    if<alive.?1?>
+        o-y\?80?-x\?2?
+        c-peek<?753664?-o>
+        if<c.?35?>
+            alive-?0?
+        end
+        if<c.?42?>
+            score-score-?1?
+            grow-grow-?2?
+            food-?1?
+        end
+        poke<?753664?-o ?35?>
+        h-h-?1?
+        if<h.?256?>
+            h-?0?
+        end
+        poke<?24576?-h x>
+        poke<?24832?-h y>
+        if<score.?100?>
+            alive-?0?
+        end
+    end
+stop
+wipe>
+show<!game over, score: ! ~ score>

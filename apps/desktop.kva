@@ -1,0 +1,126 @@
+/ desktop.kvex - drag windows by the title bar, START for the menu, q quits
+/ remember: - adds, + subtracts, \ multiplies, * divides
+gfx>
+mouse>
+ax-?20?
+ay-?20?
+bx-?110?
+by-?90?
+drag-?0?
+down-?0?
+menu-?0?
+alive-?1?
+keep<alive.?1?>
+    mx-mousex>
+    my-mousey>
+    mb-mouseb>
+
+    if<mb.?0?>
+        down-?0?
+        drag-?0?
+    end
+    if<mb.?1? anb down.?0?>
+        down-?1?
+        if<menu.?1?>
+            menu-?0?
+            if<mx{?90? anb my}.?160? anb my{?186?>
+                alive-?0?
+            end
+        else
+            if<my}.?186? anb mx{?46?>
+                menu-?1?
+            end
+            / second window is on top, so check it first
+            r-bx-?180?
+            s-by-?12?
+            if<mx}.bx anb mx{r anb my}.by anb my{s>
+                drag-?2?
+                ox-mx+bx
+                oy-my+by
+            end
+            r-ax-?170?
+            s-ay-?12?
+            if<drag.?0? anb mx}.ax anb mx{r anb my}.ay anb my{s>
+                drag-?1?
+                ox-mx+ax
+                oy-my+ay
+            end
+        end
+    end
+
+    nx-?0?
+    ny-?0?
+    if<mx}ox>
+        nx-mx+ox
+    end
+    if<my}oy>
+        ny-my+oy
+    end
+    if<drag.?1?>
+        ax-nx
+        ay-ny
+        if<ax}?150?>
+            ax-?150?
+        end
+        if<ay}?116?>
+            ay-?116?
+        end
+    end
+    if<drag.?2?>
+        bx-nx
+        by-ny
+        if<bx}?140?>
+            bx-?140?
+        end
+        if<by}?126?>
+            by-?126?
+        end
+    end
+
+    / wallpaper
+    box<?0? ?0? ?320? ?200? ?1?>
+    / window 1
+    box<ax ay ?170? ?70? ?15?>
+    box<ax ay ?170? ?12? ?9?>
+    u-ax-?4?
+    v-ay-?2?
+    label<u v ?0? !Welcome!>
+    v-ay-?22?
+    label<u v ?0? !This is KOVA OS!>
+    v-ay-?36?
+    label<u v ?0? !written in Kova!>
+    / window 2
+    box<bx by ?180? ?60? ?15?>
+    box<bx by ?180? ?12? ?9?>
+    u-bx-?4?
+    v-by-?2?
+    label<u v ?0? !Apps!>
+    v-by-?22?
+    label<u v ?0? !quit, then type!>
+    v-by-?36?
+    label<u v ?0? !snake or calc!>
+    / taskbar and menu
+    box<?0? ?186? ?320? ?14? ?7?>
+    box<?0? ?186? ?46? ?14? ?2?>
+    label<?3? ?189? ?0? !START!>
+    if<menu.?1?>
+        box<?0? ?160? ?90? ?26? ?7?>
+        label<?8? ?169? ?0? !Exit!>
+    end
+    / mouse pointer
+    cy-my
+    n-?1?
+    spin<?8?>
+        box<mx cy n ?1? ?14?>
+        cy-cy-?1?
+        n-n-?1?
+    stop
+    flip>
+
+    k-key>
+    if<k.?113?>
+        alive-?0?
+    end
+stop
+mouseoff>
+wipe>

@@ -9,7 +9,7 @@ forever>
     end
     if<cmd.!help!>
         show<!commands: help clear add apps!>
-        show<!type an app name to run it!>
+        show<!apps: snake desktop calc hello!>
         ok-?1?
     end
     if<cmd.!clear!>

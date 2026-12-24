@@ -12,6 +12,13 @@ section .text
     call write
 %endmacro
 
+%macro garg 1
+    call skipsp
+    say "mov ax, "
+    call term
+    say 10,"mov [",%1,"], ax",10
+%endmacro
+
 section .bss
 buf  resb 65536
 num  resb 16
@@ -155,6 +162,101 @@ line:
     say "call listapps",10
     jmp endline
 .k10:
+    cmp dword [rbx], "nap<"
+    jne .k11
+    add rbx, 4
+    say "mov ax, "
+    call term
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say 10,"call nap",10
+    jmp endline
+.k11:
+    mov rax, "mouseoff"
+    cmp [rbx], rax
+    jne .g1
+    cmp byte [rbx+8], '>'
+    jne .g1
+    add rbx, 9
+    say "call mouseoff",10
+    jmp endline
+.g1:
+    cmp dword [rbx], "mous"
+    jne .g2
+    cmp word [rbx+4], "e>"
+    jne .g2
+    add rbx, 6
+    say "call mouseon",10
+    jmp endline
+.g2:
+    cmp dword [rbx], "gfx>"
+    jne .g3
+    add rbx, 4
+    say "call gfxon",10
+    jmp endline
+.g3:
+    cmp dword [rbx], "flip"
+    jne .g4
+    cmp byte [rbx+4], '>'
+    jne .g4
+    add rbx, 5
+    say "call flip",10
+    jmp endline
+.g4:
+    cmp dword [rbx], "box<"
+    jne .g5
+    add rbx, 4
+    garg "gx"
+    garg "gy"
+    garg "gw"
+    garg "gh"
+    garg "gc"
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "call gbox",10
+    jmp endline
+.g5:
+    cmp dword [rbx], "labe"
+    jne .g9
+    cmp word [rbx+4], "l<"
+    jne .g9
+    add rbx, 6
+    garg "gx"
+    garg "gy"
+    garg "gc"
+    call skipsp
+    cmp byte [rbx], '!'
+    jne .lv
+    inc rbx
+    say "call glabel",10
+    call lit
+    xor eax, eax
+    call emit
+    jmp .le
+.lv:
+    call ident
+    test rcx, rcx
+    jz bad
+    mov r8, rsi
+    mov r9, rcx
+    call find
+    cmp rax, -1
+    je bad
+    cmp byte [vtype+rax], 1
+    jne bad
+    say "mov si, v_"
+    call name
+    say 10,"call gtext",10
+.le:
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    jmp endline
+.g9:
     cmp dword [rbx], "show"
     jne assign
     cmp byte [rbx+4], '<'
@@ -227,6 +329,50 @@ assign:
     inc rbx
     jmp store
 .p4:
+    cmp dword [rbx], "key>"
+    jne .p5
+    add rbx, 4
+    say "call getkey",10
+    jmp store
+.p5:
+    cmp dword [rbx], "rand"
+    jne .p6
+    cmp byte [rbx+4], '<'
+    jne .p6
+    add rbx, 5
+    say "mov bx, "
+    call term
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say 10,"call rand",10
+    jmp store
+.p6:
+    cmp dword [rbx], "mous"
+    jne .p7
+    cmp byte [rbx+4], 'e'
+    jne .p7
+    cmp byte [rbx+6], '>'
+    jne .p7
+    mov al, [rbx+5]
+    cmp al, 'x'
+    je .mx
+    cmp al, 'y'
+    je .my
+    cmp al, 'b'
+    jne .p7
+    add rbx, 7
+    say "mov ax, [mb]",10
+    jmp store
+.mx:
+    add rbx, 7
+    say "mov ax, [mx]",10
+    jmp store
+.my:
+    add rbx, 7
+    say "mov ax, [my]",10
+    jmp store
+.p7:
     cmp dword [rbx], "peek"
     jne .math
     cmp byte [rbx+4], '<'
@@ -998,6 +1144,9 @@ done:
     say "listapps: call loaddir",10,"jc .d",10,"mov bx, 0x600",10
     say ".l: cmp byte [bx], 0",10,"je .d",10,"mov si, bx",10,"push bx",10,"call prints",10,"mov ax, 0x0e20",10,"xor bh, bh",10,"int 0x10",10,"pop bx",10,"add bx, 16",10,"cmp bx, 0x800",10,"jb .l",10,".d: jmp nl",10
 .rt:
+    say "getkey: mov ah, 1",10,"int 0x16",10,"jz .n",10,"xor ah, ah",10,"int 0x16",10,"xor ah, ah",10,"ret",10,".n: xor ax, ax",10,"ret",10
+    say "nap: mov bx, ax",10,"test bx, bx",10,"jz .d",10,".s: mov cx, [0x46c]",10,".w: sti",10,"hlt",10,"cmp cx, [0x46c]",10,"je .w",10,"dec bx",10,"jnz .s",10,".d: ret",10
+    say "rand: imul ax, [seed], 25173",10,"add ax, 13849",10,"mov [seed], ax",10,"xor ax, [0x46c]",10,"ror ax, 7",10,"xor dx, dx",10,"div bx",10,"mov ax, dx",10,"ret",10,"seed: dw 1",10
     say "cnd: db 0",10
     say "divzero: call print",10,"db 'divide by 0', 0",10,"jmp h",10
     say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
@@ -1031,6 +1180,7 @@ vars:
 .n: inc r15
     jmp vars
 finish:
+    say "%include 'compiler/gfx.inc'",10
     cmp byte [appmode], 0
     je .os
     say "times 8192-($-$$) db 0",10
