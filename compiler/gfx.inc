@@ -98,6 +98,8 @@ flip:   pushad
         mov edi, [lfb]
         mov ecx, W*H
         a32 fs rep movsd
+        call drawcur
+framewait:
 .w:     mov ax, [0x46c]         ; wait for the next frame tick
         cmp ax, [last]
         jne .go
@@ -107,6 +109,76 @@ flip:   pushad
 .go:    mov [last], ax
         popad
         ret
+
+cursor: pushad                  ; move the pointer without redrawing the screen
+        call unreal
+        mov bp, 16              ; put back what was under the old one
+        movzx ebx, word [oldy]
+.r:     cmp ebx, H
+        jae .new
+        imul edi, ebx, W
+        movzx eax, word [oldx]
+        add edi, eax
+        mov cx, W
+        sub cx, ax
+        cmp cx, 16
+        jbe .c
+        mov cx, 16
+.c:     shl edi, 2
+        mov esi, [lfb]
+.p:     mov eax, [fs:BACK+edi]
+        mov [fs:esi+edi], eax
+        add edi, 4
+        dec cx
+        jnz .p
+        inc ebx
+        dec bp
+        jnz .r
+.new:   call drawcur
+        popad
+        jmp framewait_entry
+
+drawcur: mov ax, [mx]           ; white arrow, black edge, straight to the screen
+        mov [oldx], ax
+        mov ax, [my]
+        mov [oldy], ax
+        xor dx, dx              ; row
+.r:     movzx edi, word [oldy]
+        movzx eax, dx
+        add edi, eax
+        cmp edi, H
+        jae .done
+        imul edi, edi, W
+        movzx eax, word [oldx]
+        add edi, eax
+        shl edi, 2
+        add edi, [lfb]
+        xor cx, cx              ; column
+.p:     mov bx, [oldx]
+        add bx, cx
+        cmp bx, W
+        jae .next
+        xor eax, eax
+        test cx, cx
+        jz .put
+        cmp cx, dx
+        je .put
+        cmp dx, 15
+        je .put
+        mov eax, 0xFFFFFF
+.put:   mov [fs:edi], eax
+        add edi, 4
+        inc cx
+        cmp cx, dx
+        jbe .p
+.next:  inc dx
+        cmp dx, 16
+        jb .r
+.done:  ret
+
+framewait_entry:
+        pushad
+        jmp framewait
 
 pack:   movzx eax, byte [cr]
         shl eax, 8
@@ -384,6 +456,8 @@ scankey: mov ah, 1
         ret
 one:    db 0, 0
 gch:    dw 0
+oldx dw 0
+oldy dw 0
 gx dw 0
 gy dw 0
 gw dw 0

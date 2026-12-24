@@ -179,6 +179,16 @@ line:
     say "mov dx, 0x604",10,"mov ax, 0x2000",10,"out dx, ax",10
     jmp endline
 .k12:
+    cmp dword [rbx], "curs"
+    jne .c1
+    cmp word [rbx+4], "or"
+    jne .c1
+    cmp byte [rbx+6], '>'
+    jne .c1
+    add rbx, 7
+    say "call cursor",10
+    jmp endline
+.c1:
     cmp dword [rbx], "frea"
     jne .e0
     cmp byte [rbx+5], '<'
