@@ -1,0 +1,18 @@
+# Kova
+
+My own programming language, with a compiler written from scratch in x86-64 assembly.
+The goal is KOVA OS: an operating system written in Kova.
+
+Status: the compiler handles `show<!text!>` and produces a bootable image.
+
+## Layout
+- `compiler/` the Kova compiler (assembly)
+- `os/` KOVA OS (Kova)
+- `examples/` sample programs
+- `docs/spec.kova` language spec
+
+## Run
+Needs nasm, ld, make and qemu.
+
+    make run
+    make run SRC=examples/hello.kova

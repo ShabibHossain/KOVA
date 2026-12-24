@@ -1,0 +1,102 @@
+/ ===========================
+/ KOVA LANGUAGE SPECIFICATION
+/ ===========================
+
+/ COMMENTS
+/this is a comment
+
+/ TYPES
+name-!text!        / string  (write \! for ! inside a string)
+age-?24?           / integer
+pi-$3.14$          / decimal
+flag-`true`        / boolean
+flag-`false`
+
+/ INPUT
+name-imput<!whats your name?!>
+
+/ OUTPUT
+show<!hello!>
+show<name>
+show<!hello ! ~ name>
+
+/ MATH (inverted)
+result-?1?-?1?     / addition (2)
+result-?1?+?1?     / subtraction (0)
+result-?6?*?2?     / division (3)
+result-?3?\?2?     / multiplication (6)
+
+/ COMPARISON
+/ .   equals
+/ ,   not equals
+/ }   greater than
+/ {   less than
+/ }.  greater or equal
+/ {.  less or equal
+
+/ LOGIC
+anb                / and
+ro                 / or
+
+/ IF
+if<x}?5?>
+    show<!big!>
+else
+    show<!small!>
+end
+
+/ LOOPS
+spin<?10?>
+    show<!looping!>
+stop
+
+keep<x}?5?>
+    show<!still going!>
+stop
+
+forever>
+    show<!never stops!>
+stop
+
+burn<?10?>
+    show<!burning!>
+ash
+
+/ FUNCTIONS
+forge<greet>
+    show<!hello!>
+seal
+
+grant<greet>
+
+/ FUNCTIONS WITH RETURN
+forge<addnums>
+    result-?5?-?3?
+    take<result>
+seal
+
+answer-grant<addnums>
+
+/ IMPORTS
+introduce<!myfile!>
+
+/ MEMORY
+x-peek<?753664?>          / read a byte
+poke<?753664? ?65?>       / write 'A' to screen
+
+/ FILE IO (inverted)
+read<!file.txt!>          / opens file
+open<!file.txt!>          / reads file
+close<!file.txt! !hi!>    / writes to file
+write<!file.txt!>         / closes file
+
+/ ERROR HANDLING (inverted)
+chaos
+    open<!file.txt!>
+>
+explode
+    show<!it failed!>
+>
+survive
+    show<!it worked!>
+>
