@@ -130,6 +130,14 @@ line:
     mov rax, "forever>"
     cmp [rbx], rax
     je do_forever
+    cmp dword [rbx], "wipe"
+    jne .k9
+    cmp byte [rbx+4], '>'
+    jne .k9
+    add rbx, 5
+    say "mov ax, 3",10,"int 0x10",10
+    jmp endline
+.k9:
     cmp dword [rbx], "show"
     jne assign
     cmp byte [rbx+4], '<'
@@ -160,6 +168,27 @@ assign:
     cmp word [rbx+4], "t<"
     je text_imput
 .p2:
+    cmp dword [rbx], "num<"
+    jne .p3
+    add rbx, 4
+    call ident
+    test rcx, rcx
+    jz bad
+    mov r8, rsi
+    mov r9, rcx
+    call find
+    cmp rax, -1
+    je bad
+    cmp byte [vtype+rax], 1
+    jne bad
+    say "mov si, v_"
+    call name
+    say 10,"call atoi",10
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    jmp store
+.p3:
     cmp dword [rbx], "peek"
     jne .math
     cmp byte [rbx+4], '<'
@@ -550,6 +579,42 @@ cond:
 ; a OP b  ->  al = 1 if true
 ;   . equals  , not equals  } greater  { less  }. >=  {. <=
 compare:
+    mov r10, rbx
+    call ident
+    test rcx, rcx
+    jz .num
+    mov r8, rsi
+    mov r9, rcx
+    call find
+    cmp rax, -1
+    je .num
+    cmp byte [vtype+rax], 1
+    jne .num
+    say "mov si, v_"
+    call name
+    say 10
+    mov al, [rbx]
+    cmp al, '.'
+    je .tok
+    cmp al, ','
+    jne bad
+.tok:
+    inc rbx
+    push rax
+    cmp byte [rbx], '!'
+    jne bad
+    inc rbx
+    say "call cmplit",10
+    call lit
+    xor eax, eax
+    call emit
+    pop rax
+    cmp al, '.'
+    je .eq
+    say "setne al",10
+    ret
+.num:
+    mov rbx, r10
     say "mov ax, "
     call term
     say 10
@@ -884,6 +949,10 @@ done:
     say ".o: pop ax",10,"add al, '0'",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"loop .o",10
     say "ret",10,"nl: mov ax, 0x0e0d",10,"int 0x10",10,"mov al, 10",10,"int 0x10",10,"ret",10
     say "prints: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp prints",10,".e: ret",10
+    say "cmplit: pop di",10,"xor dx, dx",10,".l: lodsb",10,"mov ah, [di]",10,"inc di",10,"cmp al, ah",10,"je .s",10,"mov dl, 1",10
+    say ".s: test ah, ah",10,"jnz .l",10,"push di",10,"test dl, dl",10,"ret",10
+    say "atoi: xor ax, ax",10,"mov bx, 10",10,".l: movzx cx, byte [si]",10,"sub cl, '0'",10,"cmp cl, 9",10,"ja .d",10
+    say "mul bx",10,"add ax, cx",10,"inc si",10,"jmp .l",10,".d: ret",10
     say "setstr: xor ax, ax",10,"mov es, ax",10,"pop si",10,".l: lodsb",10,"stosb",10,"test al, al",10,"jnz .l",10,"jmp si",10
     say "readline: xor ax, ax",10,"mov es, ax",10,"mov cx, di",10
     say ".k: xor ah, ah",10,"int 0x16",10,"cmp al, 13",10,"je .d",10,"cmp al, 8",10,"je .b",10,"cmp al, 32",10,"jb .k",10

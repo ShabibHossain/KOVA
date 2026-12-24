@@ -1,1 +1,30 @@
-show<!KOVA OS!>
+/ KOVA OS shell
+wipe>
+show<!KOVA OS shell - type help!>
+forever>
+    cmd-imput<!kova> !>
+    ok-?0?
+    if<cmd.!!>
+        ok-?1?
+    end
+    if<cmd.!help!>
+        show<!commands: help clear add!>
+        ok-?1?
+    end
+    if<cmd.!clear!>
+        wipe>
+        ok-?1?
+    end
+    if<cmd.!add!>
+        first-imput<!first number: !>
+        second-imput<!second number: !>
+        a-num<first>
+        b-num<second>
+        sum-a-b
+        show<!sum: ! ~ sum>
+        ok-?1?
+    end
+    if<ok.?0?>
+        show<!unknown command: ! ~ cmd>
+    end
+stop
