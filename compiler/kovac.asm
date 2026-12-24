@@ -39,6 +39,7 @@ ready:
     call write
     lea rbx, [buf]
 line:
+    mov r13, rbx        ; remember line start
     mov al, [rbx]
     test al, al
     jz done
@@ -46,17 +47,23 @@ line:
     je indent
     cmp al, 9
     je indent
+    cmp al, 10
+    je skip
+    cmp al, 13
+    je skip
+    cmp al, '/'
+    je skip
     cmp dword [rbx], "show"
-    jne skip
+    jne bad
     cmp word [rbx+4], "<!"
-    jne skip
+    jne bad
     add rbx, 6
 char:
     mov al, [rbx]
     test al, al
-    jz done
+    jz bad
     cmp al, 10
-    je skip
+    je bad
     cmp al, '\'
     jne quote
     cmp byte [rbx+1], '!'
@@ -126,3 +133,31 @@ write:
     mov edi, 1
     syscall
     ret
+
+; print the offending line to stderr and exit 1
+bad:
+    mov eax, 1
+    mov edi, 2
+    lea rsi, [errmsg]
+    mov edx, errlen
+    syscall
+    xor edx, edx
+count:
+    mov al, [r13+rdx]
+    test al, al
+    jz print
+    inc rdx
+    cmp al, 10
+    jne count
+print:
+    mov eax, 1
+    mov edi, 2
+    mov rsi, r13
+    syscall
+    mov eax, 60
+    mov edi, 1
+    syscall
+
+section .data
+errmsg db "kova: bad line: "
+errlen equ $-errmsg
