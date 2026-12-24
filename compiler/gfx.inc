@@ -1,6 +1,8 @@
-; Kova's graphics and mouse runtime. 1024x768, 256 colours.
+; Kova's graphics and mouse runtime. 1360x680, 256 colours.
 ; Drawn off screen at 1 MB, then copied to the video card (unreal mode).
 BACK equ 0x100000
+W equ 1360               ; fits a 1366x768 screen with its taskbar
+H equ 680
 gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000
         mov cx, 0x105
         xor bx, bx
@@ -12,6 +14,21 @@ gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000
         mov ax, 0x4F02
         mov bx, 0x4105
         int 0x10
+        mov bx, 4               ; Bochs/QEMU display registers: custom size
+        xor ax, ax
+        call vbe
+        mov bx, 1
+        mov ax, W
+        call vbe
+        mov bx, 2
+        mov ax, H
+        call vbe
+        mov bx, 3
+        mov ax, 8
+        call vbe
+        mov bx, 4
+        mov ax, 0x41
+        call vbe
         mov ax, 0x1130          ; BIOS 8x16 font
         mov bh, 6
         int 0x10
@@ -23,6 +40,14 @@ gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000
         out 0x92, al
         xor ax, ax
         mov es, ax
+        ret
+
+vbe:    mov dx, 0x1CE           ; register bx = ax
+        xchg ax, bx
+        out dx, ax
+        inc dx
+        mov ax, bx
+        out dx, ax
         ret
 
 unreal: push eax                ; give fs a 4 GB limit
@@ -49,7 +74,7 @@ gdtr:   dw 15
 flip:   call unreal
         mov esi, BACK
         mov edi, [lfb]
-        mov ecx, 1024*768/4
+        mov ecx, W*H/4
 .c:     mov eax, [fs:esi]
         mov [fs:edi], eax
         add esi, 4
@@ -66,9 +91,9 @@ gbox:   pushad                  ; gx gy gw gh gc, clipped
         movzx edx, word [gh]
         movzx esi, word [gx]
         movzx ebp, word [gw]
-        cmp esi, 1024
+        cmp esi, W
         jae .done
-        mov eax, 1024
+        mov eax, W
         sub eax, esi
         cmp ebp, eax
         jbe .w
@@ -78,10 +103,10 @@ gbox:   pushad                  ; gx gy gw gh gc, clipped
         mov al, [gc]
 .row:   test edx, edx
         jz .done
-        cmp ebx, 768
+        cmp ebx, H
         jae .done
         mov edi, ebx
-        shl edi, 10
+        imul edi, edi, W
         add edi, esi
         add edi, BACK
         mov ecx, ebp
@@ -104,14 +129,14 @@ gtext:  call unreal             ; si = text, gx gy gc; leaves si after the 0
 .ch:    lodsb
         test al, al
         jz .done
-        cmp cx, 1016
+        cmp cx, W-8
         ja .ch
-        cmp word [gy], 752
+        cmp word [gy], H-16
         ja .ch
         movzx bx, al
         shl bx, 4
         movzx edi, word [gy]
-        shl edi, 10
+        imul edi, edi, W
         movzx eax, cx
         add edi, eax
         add edi, BACK
@@ -128,7 +153,7 @@ gtext:  call unreal             ; si = text, gx gy gc; leaves si after the 0
 .skip:  inc edi
         dec dh
         jnz .bit
-        add edi, 1016
+        add edi, W-8
         inc bp
         dec bx
         jnz .line
@@ -175,9 +200,9 @@ mousecb:                        ; called by the BIOS on every movement
 .x:     add ax, [cs:mx]
         jns .x1
         xor ax, ax
-.x1:    cmp ax, 1023
+.x1:    cmp ax, W-1
         jle .x2
-        mov ax, 1023
+        mov ax, W-1
 .x2:    mov [cs:mx], ax
         mov al, [bp+8]
         mov ah, 0
@@ -188,9 +213,9 @@ mousecb:                        ; called by the BIOS on every movement
         add ax, [cs:my]
         jns .y1
         xor ax, ax
-.y1:    cmp ax, 767
+.y1:    cmp ax, H-1
         jle .y2
-        mov ax, 767
+        mov ax, H-1
 .y2:    mov [cs:my], ax
         pop bx
         pop ax
@@ -202,8 +227,8 @@ gy dw 0
 gw dw 0
 gh dw 0
 gc dw 0
-mx dw 512
-my dw 384
+mx dw W/2
+my dw H/2
 mb dw 0
 font dd 0
 lfb dd 0
