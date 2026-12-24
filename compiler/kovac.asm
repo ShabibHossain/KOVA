@@ -20,7 +20,7 @@ vlen resq 256           ; and their lengths
 depth  resq 1           ; open blocks
 nlabel resq 1
 bstack resq 64          ; label id per open block
-bkind  resb 64          ; 0 if, 1 else, 2 spin, 3 keep, 4 forever, 5 forge
+bkind  resb 64          ; 0 if, 1 else, 2 spin, 3 keep, 4 forever, 5 forge, 6 burn
 
 section .text
 _start:
@@ -93,8 +93,21 @@ line:
     call isend
     je do_seal
 .k5:
+    cmp word [rbx], "as"
+    jne .k5b
+    cmp byte [rbx+2], 'h'
+    jne .k5b
+    mov al, [rbx+3]
+    call isend
+    je do_ash
+    mov al, [rbx+4]
+.k5b:
     cmp al, '<'
     jne .k6
+    cmp dword [rbx], "burn"
+    je do_burn
+    cmp dword [rbx], "poke"
+    je do_poke
     cmp dword [rbx], "spin"
     je do_spin
     cmp dword [rbx], "keep"
@@ -141,6 +154,18 @@ assign:
     say 10
     jmp store
 .plain:
+    cmp dword [rbx], "peek"
+    jne .math
+    cmp byte [rbx+4], '<'
+    jne .math
+    add rbx, 5
+    call address
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "xor ax, ax",10,"mov al, [es:bx]",10
+    jmp store
+.math:
     say "mov ax, "
     call term
     say 10
@@ -421,9 +446,39 @@ top:
     movzx eax, byte [bkind+rax-1]
     ret
 
-; a OP b>   prints the compare and the jump taken when it is FALSE
-;   . equals  , not equals  } greater  { less  }. >=  {. <=
+; cmp [anb|ro cmp]... >   ends with "je" so the caller adds the label
 cond:
+    call compare
+    say "mov [cnd], al",10
+.more:
+    call skipsp
+    cmp word [rbx], "ro"
+    je .or
+    cmp word [rbx], "an"
+    jne .close
+    cmp byte [rbx+2], 'b'
+    jne .close
+    add rbx, 3
+    call skipsp
+    call compare
+    say "and [cnd], al",10
+    jmp .more
+.or:
+    add rbx, 2
+    call skipsp
+    call compare
+    say "or [cnd], al",10
+    jmp .more
+.close:
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "cmp byte [cnd], 0",10,"je"
+    ret
+
+; a OP b  ->  al = 1 if true
+;   . equals  , not equals  } greater  { less  }. >=  {. <=
+compare:
     say "mov ax, "
     call term
     say 10
@@ -442,16 +497,13 @@ cond:
     cmp byte [rbx], '.'
     jne .got
     inc rbx
-    or ah, 128          ; "or equal"
+    or ah, 128
 .got:
     movzx eax, ah
     push rax
     say "mov cx, "
     call term
     say 10,"cmp ax, cx",10
-    cmp byte [rbx], '>'
-    jne bad
-    inc rbx
     pop rax
     cmp al, '.'
     je .eq
@@ -463,23 +515,136 @@ cond:
     je .lt
     cmp al, '}' | 128
     je .ge
-    say "ja"
+    say "setbe al",10
     ret
 .eq:
-    say "jne"
+    say "sete al",10
     ret
 .ne:
-    say "je"
+    say "setne al",10
     ret
 .gt:
-    say "jbe"
+    say "seta al",10
     ret
 .lt:
-    say "jae"
+    say "setb al",10
     ret
 .ge:
-    say "jb"
+    say "setae al",10
     ret
+
+skipsp:
+    cmp byte [rbx], ' '
+    jne .r
+    inc rbx
+    jmp skipsp
+.r: ret
+
+do_burn:                ; burn<?10?> ... ash   (ember counts 10 down to 1)
+    add rbx, 5
+    mov al, 6
+    call newblock
+    say "mov ax, "
+    call term
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    lea r8, [ember]
+    mov r9, 5
+    call find
+    cmp rax, -1
+    jne .known
+    cmp r14, 256
+    jae bad
+    mov [vptr+r14*8], r8
+    mov [vlen+r14*8], r9
+    inc r14
+.known:
+    say 10,"mov [c_"
+    call topid
+    say "], ax",10,"s_"
+    call topid
+    say ":",10,"mov ax, [c_"
+    call topid
+    say "]",10,"test ax, ax",10,"jz x_"
+    call topid
+    say 10,"mov [v_ember], ax",10,"dec word [c_"
+    call topid
+    say "]",10
+    jmp endline
+
+do_ash:
+    call top
+    cmp al, 6
+    jne bad
+    say "jmp s_"
+    call topid
+    say 10,"c_"
+    call topid
+    say ": dw 0",10,"x_"
+    call topid
+    say ":",10
+    dec qword [depth]
+    add rbx, 3
+    jmp endline
+
+do_poke:                ; poke<address value>
+    add rbx, 5
+    call address
+    call skipsp
+    say "mov ax, "
+    call term
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say 10,"mov [es:bx], al",10
+    jmp endline
+
+; ?0..1048575? [-offset]  or a variable  ->  es:bx
+address:
+    cmp byte [rbx], '?'
+    jne .var
+    inc rbx
+    xor r10d, r10d
+    mov r15, rbx
+.d: movzx eax, byte [rbx]
+    sub eax, '0'
+    cmp eax, 9
+    ja .end
+    imul r10d, r10d, 10
+    add r10d, eax
+    cmp r10d, 1048575
+    ja bad
+    inc rbx
+    jmp .d
+.end:
+    cmp rbx, r15
+    je bad
+    cmp byte [rbx], '?'
+    jne bad
+    inc rbx
+    say "mov ax, "
+    mov eax, r10d
+    shr eax, 4
+    call number
+    say 10,"mov es, ax",10,"mov bx, "
+    mov eax, r10d
+    and eax, 15
+    call number
+    say 10
+    jmp .offset
+.var:
+    say "xor ax, ax",10,"mov es, ax",10,"mov bx, "
+    call term
+    say 10
+.offset:
+    cmp byte [rbx], '-'     ; minus adds, as always
+    jne .r
+    inc rbx
+    say "add bx, "
+    call term
+    say 10
+.r: ret
 
 ; show<!text!>  or  show<name>
 show:
@@ -571,6 +736,7 @@ done:
     cmp qword [depth], 0
     jne noend
     say "h: hlt",10,"jmp h",10
+    say "cnd: db 0",10
     say "divzero: call print",10,"db 'divide by 0', 0",10,"jmp h",10
     say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
     say "printnum: mov bx, 10",10,"xor cx, cx",10,".d: xor dx, dx",10,"div bx",10,"push dx",10,"inc cx",10,"test ax, ax",10,"jnz .d",10
@@ -735,6 +901,7 @@ bad:
     syscall
 
 section .data
+ember  db "ember"
 errmsg db "kova: bad line: "
 errlen equ $-errmsg
 endmsg db "kova: block not closed (end, stop or seal missing)",10

@@ -1,0 +1,19 @@
+burn<?3?>
+    show<ember>
+ash
+show<!boom!>
+x-?7?
+if<x}?5? anb x{?10?>
+    show<!anb works!>
+end
+if<x.?1? ro x.?7?>
+    show<!ro works!>
+end
+if<x.?1? anb x.?7?>
+    show<!WRONG!>
+end
+/ write K (white on red) near the bottom of the screen, then read it back
+poke<?756864? ?75?>
+poke<?756864?-?1? ?79?>
+k-peek<?756864?>
+show<k>

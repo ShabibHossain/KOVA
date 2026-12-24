@@ -35,8 +35,8 @@ result-?3?\?2?     / multiplication (6)
 / {.  less or equal
 
 / LOGIC
-anb                / and
-ro                 / or
+if<x}?5? anb x{?10?>   / anb = and
+if<x.?1? ro x.?7?>     / ro = or   (read left to right)
 
 / IF
 if<x}?5?>
@@ -58,8 +58,8 @@ forever>
     show<!never stops!>
 stop
 
-burn<?10?>
-    show<!burning!>
+burn<?10?>          / countdown: ember is 10, 9 ... 1
+    show<ember>
 ash
 
 / FUNCTIONS
@@ -83,6 +83,7 @@ introduce<!myfile!>
 / MEMORY
 x-peek<?753664?>          / read a byte
 poke<?753664? ?65?>       / write 'A' to screen
+poke<?753664?-pos ?65?>   / address plus offset
 
 / FILE IO (inverted)
 read<!file.txt!>          / opens file
