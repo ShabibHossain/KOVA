@@ -17,6 +17,8 @@ buf  resb 65536
 num  resb 16
 vptr resq 256           ; variable names (pointer into buf)
 vlen resq 256           ; and their lengths
+vtype resb 256          ; 0 number, 1 text
+lcount resq 1
 depth  resq 1           ; open blocks
 nlabel resq 1
 bstack resq 64          ; label id per open block
@@ -154,6 +156,13 @@ assign:
     say 10
     jmp store
 .plain:
+    cmp byte [rbx], '!'
+    je text_assign
+    cmp dword [rbx], "impu"
+    jne .p2
+    cmp word [rbx+4], "t<"
+    je text_imput
+.p2:
     cmp dword [rbx], "peek"
     jne .math
     cmp byte [rbx+4], '<'
@@ -208,12 +217,15 @@ store:
     pop r8
     call find
     cmp rax, -1
-    jne known
+    jne chk
     cmp r14, 256
     jae bad
     mov [vptr+r14*8], r8
     mov [vlen+r14*8], r9
     inc r14
+chk:
+    cmp byte [vtype+rax], 0
+    jne bad
 known:
     say "mov [v_"
     call name
@@ -254,6 +266,8 @@ term:
     call find
     cmp rax, -1
     je bad
+    cmp byte [vtype+rax], 0
+    jne bad
     say "[v_"
     call name
     say "]"
@@ -647,58 +661,128 @@ address:
 .r: ret
 
 ; show<!text!>  or  show<name>
-show:
+show:                   ; show<!text! ~ name ~ ...>
     add rbx, 5
+.part:
     cmp byte [rbx], '!'
-    jne showvar
+    jne .var
     inc rbx
     say "call print",10
-char:
-    mov al, [rbx]
-    test al, al
-    jz bad
-    cmp al, 10
-    je bad
-    cmp al, '\'
-    jne quote
-    cmp byte [rbx+1], '!'
-    jne put
-    inc rbx
-    mov al, '!'
-    jmp put
-quote:
-    cmp al, '!'
-    jne put
-    cmp byte [rbx+1], '>'
-    je string_end
-put:
-    call emit
-    inc rbx
-    jmp char
-string_end:
-    add rbx, 2
-    mov al, 13
-    call emit
-    mov al, 10
-    call emit
+    call lit
     xor eax, eax
     call emit
-    jmp endline
-showvar:
+    jmp .next
+.var:
     call ident
     test rcx, rcx
     jz bad
     mov r8, rsi
     mov r9, rcx
-    cmp byte [rbx], '>'
-    jne bad
-    inc rbx
     call find
     cmp rax, -1
-    je bad              ; unknown variable
+    je bad
+    movzx eax, byte [vtype+rax]
+    test eax, eax
+    jnz .txt
     say "mov ax, [v_"
     call name
     say "]",10,"call printnum",10
+    jmp .next
+.txt:
+    say "mov si, v_"
+    call name
+    say 10,"call prints",10
+.next:
+    call skipsp
+    mov al, [rbx]
+    cmp al, '~'
+    jne .close
+    inc rbx
+    call skipsp
+    jmp .part
+.close:
+    cmp al, '>'
+    jne bad
+    inc rbx
+    say "call nl",10
+    jmp endline
+
+; text literal: rbx is after the opening !, emits db lines, eats the closing !
+lit:
+    mov qword [lcount], 0
+.c: mov al, [rbx]
+    test al, al
+    jz bad
+    cmp al, 10
+    je bad
+    cmp al, '\'
+    jne .q
+    cmp byte [rbx+1], '!'
+    jne .put
+    inc rbx
+    mov al, '!'
+    jmp .put
+.q: cmp al, '!'
+    je .end
+.put:
+    call emit
+    inc qword [lcount]
+    inc rbx
+    jmp .c
+.end:
+    inc rbx
+    ret
+
+; name r8/r9 as a text variable
+decltext:
+    call find
+    cmp rax, -1
+    jne .k
+    cmp r14, 256
+    jae bad
+    mov [vptr+r14*8], r8
+    mov [vlen+r14*8], r9
+    mov byte [vtype+r14], 1
+    inc r14
+    ret
+.k: cmp byte [vtype+rax], 1
+    jne bad
+    ret
+
+text_assign:            ; name-!text!   (up to 63 characters)
+    pop r9
+    pop r8
+    call decltext
+    inc rbx
+    say "mov di, v_"
+    call name
+    say 10,"call setstr",10
+    call lit
+    cmp qword [lcount], 63
+    ja bad
+    xor eax, eax
+    call emit
+    jmp endline
+
+text_imput:             ; name-imput<!prompt!>
+    pop r9
+    pop r8
+    call decltext
+    add rbx, 6
+    cmp byte [rbx], '!'
+    jne bad
+    inc rbx
+    say "call print",10
+    call lit
+    xor eax, eax
+    call emit
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "mov di, v_"
+    call name
+    say 10,"call readline",10
+    jmp endline
 
 ; only spaces or a comment may follow a statement
 endline:
@@ -741,7 +825,14 @@ done:
     say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
     say "printnum: mov bx, 10",10,"xor cx, cx",10,".d: xor dx, dx",10,"div bx",10,"push dx",10,"inc cx",10,"test ax, ax",10,"jnz .d",10
     say ".o: pop ax",10,"add al, '0'",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"loop .o",10
-    say "mov ax, 0x0e0d",10,"int 0x10",10,"mov al, 10",10,"int 0x10",10,"ret",10
+    say "ret",10,"nl: mov ax, 0x0e0d",10,"int 0x10",10,"mov al, 10",10,"int 0x10",10,"ret",10
+    say "prints: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp prints",10,".e: ret",10
+    say "setstr: xor ax, ax",10,"mov es, ax",10,"pop si",10,".l: lodsb",10,"stosb",10,"test al, al",10,"jnz .l",10,"jmp si",10
+    say "readline: xor ax, ax",10,"mov es, ax",10,"mov cx, di",10
+    say ".k: xor ah, ah",10,"int 0x16",10,"cmp al, 13",10,"je .d",10,"cmp al, 8",10,"je .b",10,"cmp al, 32",10,"jb .k",10
+    say "mov bx, di",10,"sub bx, cx",10,"cmp bx, 62",10,"jae .k",10,"stosb",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .k",10
+    say ".b: cmp di, cx",10,"je .k",10,"dec di",10,"mov ax, 0x0e08",10,"xor bh, bh",10,"int 0x10",10,"mov ax, 0x0e20",10,"int 0x10",10,"mov ax, 0x0e08",10,"int 0x10",10,"jmp .k",10
+    say ".d: xor al, al",10,"stosb",10,"jmp nl",10
     xor r15, r15
 vars:
     cmp r15, r14
@@ -750,8 +841,12 @@ vars:
     mov rsi, [vptr+r15*8]
     mov rdx, [vlen+r15*8]
     call write
+    cmp byte [vtype+r15], 0
+    jne .t
     say ": dw 0",10
-    inc r15
+    jmp .n
+.t: say ": times 64 db 0",10
+.n: inc r15
     jmp vars
 finish:
     say "times 512+64*512-($-$$) db 0",10

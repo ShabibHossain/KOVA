@@ -1,0 +1,8 @@
+name-imput<!whats your name? !>
+show<!hello ! ~ name ~ !, nice\! !>
+age-?24?
+show<!age: ! ~ age>
+greeting-!hi there!
+show<greeting>
+greeting-!changed!
+show<greeting>
