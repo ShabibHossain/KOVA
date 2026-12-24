@@ -1,6 +1,7 @@
 SRC ?= os/kernel.kva
+APPS := $(patsubst apps/%.kva,build/%.kvex,$(wildcard apps/*.kva))
 
-all: build/os.bin
+all: build/os.img
 
 build:
 	mkdir -p build
@@ -13,17 +14,22 @@ build/os.bin: build/kovac $(SRC) FORCE
 	./build/kovac < $(SRC) > build/os.asm
 	nasm -f bin build/os.asm -o $@
 
-run: build/os.bin
+build/%.kvex: apps/%.kva build/kovac
+	./build/kovac --app < $< > build/$*.asm
+	nasm -f bin build/$*.asm -o $@
+
+build/os.img: build/os.bin $(APPS) tools/mkdisk.py
+	python3 tools/mkdisk.py $@ build/os.bin $(APPS)
+
+run: build/os.img
 	qemu-system-x86_64 -drive format=raw,file=$<
+
+# update the browser demo image
+web: build/os.img
+	cp build/os.img docs/os.bin
 
 clean:
 	rm -rf build
 
 FORCE:
-.PHONY: all run clean FORCE
-
-# rebuild the browser demo image (v86 needs at least 1 MB)
-web: build/os.bin
-	cp build/os.bin docs/os.bin
-	truncate -s 1M docs/os.bin
-.PHONY: web
+.PHONY: all run web clean FORCE

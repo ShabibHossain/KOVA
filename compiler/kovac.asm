@@ -19,6 +19,7 @@ vptr resq 256           ; variable names (pointer into buf)
 vlen resq 256           ; and their lengths
 vtype resb 256          ; 0 number, 1 text
 lcount resq 1
+appmode resb 1          ; 1 = build a .kvex app (--app)
 depth  resq 1           ; open blocks
 nlabel resq 1
 bstack resq 64          ; label id per open block
@@ -26,6 +27,8 @@ bkind  resb 64          ; 0 if, 1 else, 2 spin, 3 keep, 4 forever, 5 forge, 6 bu
 
 section .text
 _start:
+    cmp qword [rsp], 1
+    setg byte [appmode]
     xor r12, r12
     xor r14, r14        ; variable count
 read:
@@ -42,12 +45,18 @@ read:
     add r12, rax
     jmp read
 ready:
-    say "bits 16",10,"org 0x7c00",10,"xor ax, ax",10,"mov ds, ax",10,"mov ss, ax",10,"mov sp, 0x7c00",10,"cld",10
+    cmp byte [appmode], 0
+    je .boot
+    say "bits 16",10,"org 0x2000",10,"db 'KVEX'",10,"mov [appsp], sp",10
+    jmp .body
+.boot:
+    say "bits 16",10,"org 0x7c00",10,"xor ax, ax",10,"mov ds, ax",10,"mov ss, ax",10,"mov sp, 0x7c00",10,"cld",10,"mov [0x5f0], dl",10
     ; the BIOS loads only this sector, so load the next 64 (32 KiB) ourselves
     say "mov si, dap",10,"mov ah, 0x42",10,"int 0x13",10,"jc diskfail",10,"jmp main",10
     say "diskfail: mov ax, 0x0e45",10,"int 0x10",10,"hlt",10,"jmp diskfail",10
     say "dap: db 16, 0",10,"dw 64, 0x7e00, 0",10,"dq 1",10
     say "times 510-($-$$) db 0",10,"dw 0xaa55",10,"main:",10
+.body:
     lea rbx, [buf]
 
 ; ---- one line of Kova ----
@@ -138,6 +147,14 @@ line:
     say "mov ax, 3",10,"int 0x10",10
     jmp endline
 .k9:
+    cmp dword [rbx], "apps"
+    jne .k10
+    cmp byte [rbx+4], '>'
+    jne .k10
+    add rbx, 5
+    say "call listapps",10
+    jmp endline
+.k10:
     cmp dword [rbx], "show"
     jne assign
     cmp byte [rbx+4], '<'
@@ -189,6 +206,27 @@ assign:
     inc rbx
     jmp store
 .p3:
+    cmp dword [rbx], "run<"
+    jne .p4
+    add rbx, 4
+    call ident
+    test rcx, rcx
+    jz bad
+    mov r8, rsi
+    mov r9, rcx
+    call find
+    cmp rax, -1
+    je bad
+    cmp byte [vtype+rax], 1
+    jne bad
+    say "mov si, v_"
+    call name
+    say 10,"call runapp",10
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    jmp store
+.p4:
     cmp dword [rbx], "peek"
     jne .math
     cmp byte [rbx+4], '<'
@@ -941,7 +979,25 @@ indent:
 done:
     cmp qword [depth], 0
     jne noend
-    say "h: hlt",10,"jmp h",10
+    cmp byte [appmode], 0
+    je .halt
+    say "h: mov sp, [appsp]",10,"ret",10,"appsp: dw 0",10
+    jmp .rt
+.halt:
+    say "h: hlt",10,"jmp h",10,10
+    say "loaddir: mov si, ddap",10,"mov ah, 0x42",10,"mov dl, [0x5f0]",10,"int 0x13",10,"ret",10
+    say "ddap: db 16, 0",10,"dw 1, 0x600, 0",10,"dq 65",10
+    say "adap: db 16, 0",10,"dw 16, 0x2000, 0",10,"dq 66",10
+    say "runapp: push si",10,"call loaddir",10,"pop si",10,"jc .no",10,"mov bx, 0x600",10,"xor cx, cx",10
+    say ".e: cmp byte [bx], 0",10,"je .no",10,"push si",10,"mov di, bx",10
+    say ".c: mov al, [si]",10,"cmp al, [di]",10,"jne .n",10,"test al, al",10,"jz .f",10,"inc si",10,"inc di",10,"jmp .c",10
+    say ".n: pop si",10,"add bx, 16",10,"inc cx",10,"cmp cx, 32",10,"jb .e",10,".no: xor ax, ax",10,"ret",10
+    say ".f: pop si",10,"shl cx, 4",10,"add cx, 66",10,"mov [adap+8], cx",10,"mov si, adap",10,"mov ah, 0x42",10,"mov dl, [0x5f0]",10,"int 0x13",10,"jc .no",10
+    say "cmp word [0x2000], 'KV'",10,"jne .no",10,"cmp word [0x2002], 'EX'",10,"jne .no",10,"call 0x2004",10
+    say "xor ax, ax",10,"mov ds, ax",10,"mov es, ax",10,"cld",10,"mov ax, 1",10,"ret",10
+    say "listapps: call loaddir",10,"jc .d",10,"mov bx, 0x600",10
+    say ".l: cmp byte [bx], 0",10,"je .d",10,"mov si, bx",10,"push bx",10,"call prints",10,"mov ax, 0x0e20",10,"xor bh, bh",10,"int 0x10",10,"pop bx",10,"add bx, 16",10,"cmp bx, 0x800",10,"jb .l",10,".d: jmp nl",10
+.rt:
     say "cnd: db 0",10
     say "divzero: call print",10,"db 'divide by 0', 0",10,"jmp h",10
     say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
@@ -975,7 +1031,13 @@ vars:
 .n: inc r15
     jmp vars
 finish:
+    cmp byte [appmode], 0
+    je .os
+    say "times 8192-($-$$) db 0",10
+    jmp .exit
+.os:
     say "times 512+64*512-($-$$) db 0",10
+.exit:
     mov eax, 60
     xor edi, edi
     syscall

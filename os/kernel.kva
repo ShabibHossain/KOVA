@@ -8,7 +8,8 @@ forever>
         ok-?1?
     end
     if<cmd.!help!>
-        show<!commands: help clear add!>
+        show<!commands: help clear add apps!>
+        show<!type an app name to run it!>
         ok-?1?
     end
     if<cmd.!clear!>
@@ -23,6 +24,13 @@ forever>
         sum-a-b
         show<!sum: ! ~ sum>
         ok-?1?
+    end
+    if<cmd.!apps!>
+        apps>
+        ok-?1?
+    end
+    if<ok.?0?>
+        ok-run<cmd>
     end
     if<ok.?0?>
         show<!unknown command: ! ~ cmd>
