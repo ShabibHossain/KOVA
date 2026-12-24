@@ -17,10 +17,10 @@ buf  resb 65536
 num  resb 16
 vptr resq 256           ; variable names (pointer into buf)
 vlen resq 256           ; and their lengths
-depth  resq 1           ; open if blocks
+depth  resq 1           ; open blocks
 nlabel resq 1
-bstack resq 64          ; label id per open if
-belse  resb 64          ; did it get an else?
+bstack resq 64          ; label id per open block
+bkind  resb 64          ; 0 if, 1 else, 2 spin, 3 keep, 4 forever, 5 forge
 
 section .text
 _start:
@@ -33,6 +33,7 @@ read:
     add rsi, r12
     mov edx, 65535
     sub rdx, r12
+    jz toobig
     syscall
     test rax, rax
     jle ready
@@ -64,24 +65,56 @@ line:
     cmp al, '/'
     je skip
     cmp word [rbx], "if"
-    jne .not_if
+    jne .k1
     cmp byte [rbx+2], '<'
     je do_if
-.not_if:
-    cmp dword [rbx], "else"
-    jne .not_else
-    mov al, [rbx+4]
-    call isend
-    je do_else
-.not_else:
+.k1:
     cmp word [rbx], "en"
-    jne .not_end
+    jne .k2
     cmp byte [rbx+2], 'd'
-    jne .not_end
+    jne .k2
     mov al, [rbx+3]
     call isend
     je do_end
-.not_end:
+.k2:
+    mov al, [rbx+4]
+    cmp dword [rbx], "else"
+    jne .k3
+    call isend
+    je do_else
+.k3:
+    cmp dword [rbx], "stop"
+    jne .k4
+    call isend
+    je do_stop
+.k4:
+    cmp dword [rbx], "seal"
+    jne .k5
+    call isend
+    je do_seal
+.k5:
+    cmp al, '<'
+    jne .k6
+    cmp dword [rbx], "spin"
+    je do_spin
+    cmp dword [rbx], "keep"
+    je do_keep
+    cmp dword [rbx], "take"
+    je do_take
+.k6:
+    cmp dword [rbx], "forg"
+    jne .k7
+    cmp word [rbx+4], "e<"
+    je do_forge
+.k7:
+    cmp dword [rbx], "gran"
+    jne .k8
+    cmp word [rbx+4], "t<"
+    je do_grant
+.k8:
+    mov rax, "forever>"
+    cmp [rbx], rax
+    je do_forever
     cmp dword [rbx], "show"
     jne assign
     cmp byte [rbx+4], '<'
@@ -97,6 +130,17 @@ assign:
     inc rbx
     push rsi            ; target name
     push rcx
+    cmp dword [rbx], "gran"
+    jne .plain
+    cmp word [rbx+4], "t<"
+    jne .plain
+    add rbx, 6
+    call fname
+    say "call fn_"
+    call name
+    say 10
+    jmp store
+.plain:
     say "mov ax, "
     call term
     say 10
@@ -190,9 +234,196 @@ term:
     say "]"
     ret
 
-; if<a OP b>   . equals  , not equals  } greater  { less  }. >=  {. <=
+; ---- blocks ----
 do_if:
     add rbx, 3
+    mov al, 0
+    call newblock
+    call cond
+    say " if_f"
+    call topid
+    say 10
+    jmp endline
+
+do_else:
+    call top            ; al = kind of the open block
+    cmp al, 0
+    jne bad
+    mov rax, [depth]
+    mov byte [bkind+rax-1], 1
+    say "jmp if_e"
+    call topid
+    say 10,"if_f"
+    call topid
+    say ":",10
+    add rbx, 4
+    jmp endline
+
+do_end:
+    call top
+    cmp al, 1
+    ja bad
+    je .had_else
+    say "if_f"
+    jmp .close
+.had_else:
+    say "if_e"
+.close:
+    call topid
+    say ":",10
+    dec qword [depth]
+    add rbx, 3
+    jmp endline
+
+do_spin:                ; spin<?10?> ... stop
+    add rbx, 5
+    mov al, 2
+    call newblock
+    say "mov ax, "
+    call term
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say 10,"mov [c_"
+    call topid
+    say "], ax",10,"s_"
+    call topid
+    say ":",10,"cmp word [c_"
+    call topid
+    say "], 0",10,"je x_"
+    call topid
+    say 10,"dec word [c_"
+    call topid
+    say "]",10
+    jmp endline
+
+do_keep:                ; keep<x}?5?> ... stop
+    add rbx, 5
+    mov al, 3
+    call newblock
+    say "s_"
+    call topid
+    say ":",10
+    call cond
+    say " x_"
+    call topid
+    say 10
+    jmp endline
+
+do_forever:
+    add rbx, 8
+    mov al, 4
+    call newblock
+    say "s_"
+    call topid
+    say ":",10
+    jmp endline
+
+do_stop:
+    call top
+    cmp al, 2
+    jb bad
+    cmp al, 4
+    ja bad
+    say "jmp s_"
+    call topid
+    say 10
+    call top
+    cmp al, 2
+    jne .x
+    say "c_"            ; spin counter, never executed
+    call topid
+    say ": dw 0",10
+.x: say "x_"
+    call topid
+    say ":",10
+    dec qword [depth]
+    add rbx, 4
+    jmp endline
+
+do_forge:               ; forge<name> ... seal
+    cmp qword [depth], 0
+    jne bad
+    add rbx, 6
+    mov al, 5
+    call newblock
+    call fname
+    say "jmp q_"
+    call topid
+    say 10,"fn_"
+    call name
+    say ":",10
+    jmp endline
+
+do_seal:
+    call top
+    cmp al, 5
+    jne bad
+    say "xor ax, ax",10,"ret",10,"q_"
+    call topid
+    say ":",10
+    dec qword [depth]
+    add rbx, 4
+    jmp endline
+
+do_take:                ; take<value>  (returns from the function)
+    cmp qword [depth], 0
+    je bad
+    cmp byte [bkind], 5
+    jne bad
+    add rbx, 5
+    say "mov ax, "
+    call term
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say 10,"ret",10
+    jmp endline
+
+do_grant:
+    add rbx, 6
+    call fname
+    say "call fn_"
+    call name
+    say 10
+    jmp endline
+
+; name> -> r8/r9
+fname:
+    call ident
+    test rcx, rcx
+    jz bad
+    mov r8, rsi
+    mov r9, rcx
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    ret
+
+; open a block of kind al
+newblock:
+    mov rcx, [depth]
+    cmp rcx, 64
+    jae bad
+    mov [bkind+rcx], al
+    mov rax, [nlabel]
+    inc rax
+    mov [nlabel], rax
+    mov [bstack+rcx*8], rax
+    inc qword [depth]
+    ret
+
+; al = kind of the innermost block
+top:
+    mov rax, [depth]
+    test rax, rax
+    jz bad
+    movzx eax, byte [bkind+rax-1]
+    ret
+
+; a OP b>   prints the compare and the jump taken when it is FALSE
+;   . equals  , not equals  } greater  { less  }. >=  {. <=
+cond:
     say "mov ax, "
     call term
     say 10
@@ -221,7 +452,7 @@ do_if:
     cmp byte [rbx], '>'
     jne bad
     inc rbx
-    pop rax             ; jump away when the test is FALSE
+    pop rax
     cmp al, '.'
     je .eq
     cmp al, ','
@@ -233,67 +464,22 @@ do_if:
     cmp al, '}' | 128
     je .ge
     say "ja"
-    jmp .label
+    ret
 .eq:
     say "jne"
-    jmp .label
+    ret
 .ne:
     say "je"
-    jmp .label
+    ret
 .gt:
     say "jbe"
-    jmp .label
+    ret
 .lt:
     say "jae"
-    jmp .label
+    ret
 .ge:
     say "jb"
-.label:
-    mov rax, [depth]
-    cmp rax, 64
-    jae bad
-    mov rcx, [nlabel]
-    inc rcx
-    mov [nlabel], rcx
-    mov [bstack+rax*8], rcx
-    mov byte [belse+rax], 0
-    inc qword [depth]
-    say " if_f"
-    call topid
-    say 10
-    jmp endline
-
-do_else:
-    mov rax, [depth]
-    test rax, rax
-    jz bad
-    cmp byte [belse+rax-1], 0
-    jne bad
-    mov byte [belse+rax-1], 1
-    say "jmp if_e"
-    call topid
-    say 10,"if_f"
-    call topid
-    say ":",10
-    add rbx, 4
-    jmp endline
-
-do_end:
-    mov rax, [depth]
-    test rax, rax
-    jz bad
-    cmp byte [belse+rax-1], 0
-    je .noelse
-    say "if_e"
-    jmp .close
-.noelse:
-    say "if_f"
-.close:
-    call topid
-    say ":",10
-    dec qword [depth]
-    add rbx, 3
-    jmp endline
+    ret
 
 ; show<!text!>  or  show<name>
 show:
@@ -428,6 +614,16 @@ topid:
     mov rax, [bstack+rax*8-8]
     jmp number
 
+toobig:
+    mov eax, 1
+    mov edi, 2
+    lea rsi, [bigmsg]
+    mov edx, biglen
+    syscall
+    mov eax, 60
+    mov edi, 1
+    syscall
+
 noend:
     mov eax, 1
     mov edi, 2
@@ -541,5 +737,7 @@ bad:
 section .data
 errmsg db "kova: bad line: "
 errlen equ $-errmsg
-endmsg db "kova: if without end",10
+endmsg db "kova: block not closed (end, stop or seal missing)",10
 endlen equ $-endmsg
+bigmsg db "kova: source file is over 64 KB",10
+biglen equ $-bigmsg

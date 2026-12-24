@@ -1,0 +1,31 @@
+spin<?3?>
+    show<!spin!>
+    spin<?2?>
+        show<!  inner!>
+    stop
+stop
+i-?0?
+keep<i{?3?>
+    show<i>
+    i-i-?1?
+stop
+forge<greet>
+    show<!hello from a function!>
+seal
+grant<greet>
+forge<addnums>
+    result-?5?-?3?
+    take<result>
+    show<!NOT REACHED!>
+seal
+answer-grant<addnums>
+show<answer>
+n-?0?
+forever>
+    n-n-?1?
+    if<n.?3?>
+        show<!forever runs, stopping the test here!>
+        zero-?0?
+        n-n*zero
+    end
+stop
