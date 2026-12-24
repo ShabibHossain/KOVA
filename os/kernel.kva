@@ -8,7 +8,7 @@ forever>
         ok-?1?
     end
     if<cmd.!help!>
-        show<!commands: help clear add apps!>
+        show<!commands: help clear add apps exit!>
         show<!apps: snake desktop calc hello!>
         ok-?1?
     end
@@ -23,6 +23,11 @@ forever>
         b-num<second>
         sum-a-b
         show<!sum: ! ~ sum>
+        ok-?1?
+    end
+    if<cmd.!exit!>
+        off>
+        show<!cannot power off here!>
         ok-?1?
     end
     if<cmd.!apps!>

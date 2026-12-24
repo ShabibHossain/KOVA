@@ -173,6 +173,12 @@ line:
     say 10,"call nap",10
     jmp endline
 .k11:
+    cmp dword [rbx], "off>"
+    jne .k12
+    add rbx, 4
+    say "mov dx, 0x604",10,"mov ax, 0x2000",10,"out dx, ax",10
+    jmp endline
+.k12:
     mov rax, "mouseoff"
     cmp [rbx], rax
     jne .g1
