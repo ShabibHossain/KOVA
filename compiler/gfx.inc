@@ -351,6 +351,39 @@ mousecb:                        ; called by the BIOS on every movement
         pop bp
         retf
 
+; files: 8 slots of 2 KB from sector 1024.  fread<slot address>
+fread:  mov ah, 0x42
+        jmp fio
+fwrite: mov ax, 0x4300
+fio:    push ax
+        mov ax, [gx]
+        shl ax, 2
+        add ax, 1024
+        mov [fdap+8], ax
+        mov ax, [gy]
+        mov [fdap+4], ax
+        pop ax
+        mov si, fdap
+        mov dl, [0x5f0]
+        int 0x13
+        ret
+fdap:   db 16, 0
+        dw 4, 0, 0
+        dq 0
+glyph:  mov al, [gch]
+        mov [one], al
+        mov si, one
+        jmp gtext
+scankey: mov ah, 1
+        int 0x16
+        jz .n
+        xor ah, ah
+        int 0x16
+        ret
+.n:     xor ax, ax
+        ret
+one:    db 0, 0
+gch:    dw 0
 gx dw 0
 gy dw 0
 gw dw 0

@@ -179,6 +179,49 @@ line:
     say "mov dx, 0x604",10,"mov ax, 0x2000",10,"out dx, ax",10
     jmp endline
 .k12:
+    cmp dword [rbx], "frea"
+    jne .e0
+    cmp byte [rbx+5], '<'
+    jne .e0
+    add rbx, 6
+    garg "gx"
+    garg "gy"
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "call fread",10
+    jmp endline
+.e0:
+    cmp dword [rbx], "fwri"
+    jne .e1
+    cmp byte [rbx+6], '<'
+    jne .e1
+    add rbx, 7
+    garg "gx"
+    garg "gy"
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "call fwrite",10
+    jmp endline
+.e1:
+    cmp dword [rbx], "glyp"
+    jne .e2
+    cmp byte [rbx+5], '<'
+    jne .e2
+    add rbx, 6
+    garg "gx"
+    garg "gy"
+    garg "gch"
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "call glyph",10
+    jmp endline
+.e2:
     mov rax, "mouseoff"
     cmp [rbx], rax
     jne .g1
@@ -395,6 +438,14 @@ assign:
     say 10,"call rand",10
     jmp store
 .p6:
+    cmp dword [rbx], "scan"
+    jne .p6b
+    cmp byte [rbx+4], '>'
+    jne .p6b
+    add rbx, 5
+    say "call scankey",10
+    jmp store
+.p6b:
     cmp dword [rbx], "mous"
     jne .p7
     cmp byte [rbx+4], 'e'

@@ -29,7 +29,8 @@ run: build/os.img
 
 # update the browser demo image
 web: build/os.img
-	cp build/os.img docs/os.bin
+	head -c 524288 build/os.img > docs/os.bin   # never publish saved files
+	truncate -s 1M docs/os.bin
 
 clean:
 	rm -rf build

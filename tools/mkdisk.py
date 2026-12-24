@@ -17,4 +17,7 @@ for i, path in enumerate(apps):
     body += data
 img += names + body
 img += bytes(max(0, 1 << 20 - 0) - len(img))
+if os.path.exists(out):        # keep the user's saved files
+    old = open(out, "rb").read()
+    img[1024 * 512 :] = old[1024 * 512 :]
 open(out, "wb").write(img)

@@ -1,0 +1,188 @@
+/ edit.kvex - notepad and code editor. Ctrl+S saves, Esc saves and quits.
+/ text lives at 24576, up to 2000 characters, ending in 0
+/ remember: - adds, + subtracts, \ multiplies, * divides
+gfx>
+mouse>
+file-?0?
+load-?1?
+down-?0?
+alive-?1?
+saved-?1?
+keep<alive.?1?>
+    if<load.?1?>
+        fread<file ?24576?>
+        poke<?24576?-?2000? ?0?>
+        len-?0?
+        c-peek<?24576?>
+        keep<c,?0? anb len{?2000?>
+            len-len-?1?
+            c-peek<?24576?-len>
+        stop
+        pos-len
+        load-?0?
+        saved-?1?
+    end
+
+    k-scan>
+    if<k,?0?>
+        s-k*?256?
+        t-s\?256?
+        c-k+t
+        if<c.?27?>
+            alive-?0?
+        end
+        if<c.?19?>
+            fwrite<file ?24576?>
+            saved-?1?
+        end
+        if<s.?75? anb pos}?0?>
+            pos-pos+?1?
+        end
+        if<s.?77? anb pos{len>
+            pos-pos-?1?
+        end
+        if<s.?72?>
+            go-?1?
+            keep<go.?1? anb pos}?0?>
+                pos-pos+?1?
+                v-peek<?24576?-pos>
+                if<v.?10?>
+                    go-?0?
+                end
+            stop
+        end
+        if<s.?80?>
+            go-?1?
+            keep<go.?1? anb pos{len>
+                v-peek<?24576?-pos>
+                pos-pos-?1?
+                if<v.?10?>
+                    go-?0?
+                end
+            stop
+        end
+        if<c.?8? anb pos}?0?>
+            pos-pos+?1?
+            i-pos
+            keep<i{len>
+                j-i-?1?
+                v-peek<?24576?-j>
+                poke<?24576?-i v>
+                i-j
+            stop
+            len-len+?1?
+            saved-?0?
+        end
+        if<c.?13?>
+            c-?10?
+        end
+        if<c}.?32? anb c{?127? ro c.?10?>
+            if<len{?1999?>
+                i-len-?1?
+                keep<i}pos>
+                    j-i+?1?
+                    v-peek<?24576?-j>
+                    poke<?24576?-i v>
+                    i-j
+                stop
+                poke<?24576?-pos c>
+                len-len-?1?
+                pos-pos-?1?
+                poke<?24576?-len ?0?>
+                saved-?0?
+            end
+        end
+    end
+
+    mx-mousex>
+    my-mousey>
+    mb-mouseb>
+    if<mb.?0?>
+        down-?0?
+    end
+    if<mb.?1? anb down.?0?>
+        down-?1?
+        if<mx{?220? anb my}.?60? anb my{?220?>
+            r-my+?60?
+            n-r*?40?
+            fwrite<file ?24576?>
+            file-n
+            load-?1?
+        end
+    end
+
+    / ---- draw ----
+    ink<?18? ?24? ?30?>
+    shape<?0? ?0? ?1360? ?680? ?0? ?255?>
+    ink<?28? ?36? ?44?>
+    shape<?0? ?0? ?220? ?680? ?0? ?255?>
+    shape<?220? ?0? ?1140? ?40? ?0? ?255?>
+    ink<?122? ?162? ?247?>
+    label<?20? ?20? !FILES!>
+    ink<?60? ?80? ?100?>
+    u-file\?40?-?64?
+    shape<?8? u ?204? ?32? ?6? ?255?>
+    ink<?220? ?228? ?236?>
+    label<?24? ?72? !notes.txt!>
+    label<?24? ?112? !todo.txt!>
+    label<?24? ?152? !main.kva!>
+    label<?24? ?192? !game.kva!>
+    if<file{?2?>
+        label<?240? ?12? !Notepad!>
+    else
+        label<?240? ?12? !Code editor!>
+    end
+    ink<?130? ?145? ?160?>
+    label<?900? ?12? !Ctrl+S save    Esc quit!>
+    if<saved.?0?>
+        ink<?255? ?189? ?46?>
+        label<?420? ?12? !not saved!>
+    end
+    label<?244? ?52? ! 1!>
+    x-?280?
+    y-?52?
+    line-?1?
+    i-?0?
+    keep<i{.len>
+        if<i.pos>
+            ink<?122? ?162? ?247?>
+            shape<x y ?2? ?16? ?0? ?255?>
+        end
+        v-peek<?24576?-i>
+        if<v.?10?>
+            x-?280?
+            y-y-?18?
+            line-line-?1?
+            ink<?130? ?145? ?160?>
+            d-line*?10?
+            e-d\?10?
+            e-line+e
+            d-d-?48?
+            e-e-?48?
+            glyph<?244? y d>
+            glyph<?252? y e>
+        else
+            if<i{len>
+                ink<?220? ?228? ?236?>
+                if<file}.?2? anb v{?65?>
+                    ink<?255? ?158? ?100?>
+                end
+                glyph<x y v>
+                x-x-?8?
+            end
+        end
+        i-i-?1?
+    stop
+    ink<?255? ?255? ?255?>
+    cy-my
+    n-?1?
+    spin<?16?>
+        shape<mx cy n ?1? ?0? ?255?>
+        cy-cy-?1?
+        n-n-?1?
+    stop
+    flip>
+stop
+fwrite<file ?24576?>
+mouseoff>
+gfxoff>
