@@ -1,9 +1,9 @@
-; Kova's graphics and mouse runtime. 1360x680, 256 colours.
+; Kova's graphics and mouse runtime. 1360x680, 32-bit colour, 60 fps.
 ; Drawn off screen at 1 MB, then copied to the video card (unreal mode).
 BACK equ 0x100000
-W equ 1360               ; fits a 1366x768 screen with its taskbar
+W equ 1360
 H equ 680
-gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000
+gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000 (for the framebuffer address)
         mov cx, 0x105
         xor bx, bx
         mov es, bx
@@ -14,7 +14,7 @@ gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000
         mov ax, 0x4F02
         mov bx, 0x4105
         int 0x10
-        mov bx, 4               ; Bochs/QEMU display registers: custom size
+        mov bx, 4
         xor ax, ax
         call vbe
         mov bx, 1
@@ -24,7 +24,7 @@ gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000
         mov ax, H
         call vbe
         mov bx, 3
-        mov ax, 8
+        mov ax, 32
         call vbe
         mov bx, 4
         mov ax, 0x41
@@ -38,11 +38,27 @@ gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000
         or al, 2
         and al, 0xFE
         out 0x92, al
+        mov bx, 19886           ; timer at 60 Hz
+        call pit
         xor ax, ax
         mov es, ax
         ret
 
-vbe:    mov dx, 0x1CE           ; register bx = ax
+gfxoff: xor bx, bx              ; normal timer, text mode
+        call pit
+        mov ax, 3
+        int 0x10
+        ret
+
+pit:    mov al, 0x36
+        out 0x43, al
+        mov al, bl
+        out 0x40, al
+        mov al, bh
+        out 0x40, al
+        ret
+
+vbe:    mov dx, 0x1CE
         xchg ax, bx
         out dx, ax
         inc dx
@@ -50,7 +66,7 @@ vbe:    mov dx, 0x1CE           ; register bx = ax
         out dx, ax
         ret
 
-unreal: push eax                ; give fs a 4 GB limit
+unreal: push eax                ; give es and fs a 4 GB limit, base 0
         push bx
         cli
         lgdt [gdtr]
@@ -59,10 +75,14 @@ unreal: push eax                ; give fs a 4 GB limit
         mov cr0, eax
         jmp $+2
         mov bx, 8
+        mov es, bx
         mov fs, bx
         and al, 0xFE
         mov cr0, eax
         jmp $+2
+        xor bx, bx
+        mov es, bx
+        mov fs, bx
         sti
         pop bx
         pop eax
@@ -71,51 +91,158 @@ gdt:    dq 0, 0x00CF92000000FFFF
 gdtr:   dw 15
         dd gdt
 
-flip:   call unreal
+flip:   pushad
+        call unreal
+        cld
         mov esi, BACK
         mov edi, [lfb]
-        mov ecx, W*H/4
-.c:     mov eax, [fs:esi]
-        mov [fs:edi], eax
-        add esi, 4
-        add edi, 4
-        dec ecx
-        jnz .c
+        mov ecx, W*H
+        a32 fs rep movsd
+.w:     mov ax, [0x46c]         ; wait for the next frame tick
+        cmp ax, [last]
+        jne .go
         sti
         hlt
+        jmp .w
+.go:    mov [last], ax
+        popad
         ret
 
-gbox:   pushad                  ; gx gy gw gh gc, clipped
+pack:   movzx eax, byte [cr]
+        shl eax, 8
+        mov al, [cg]
+        shl eax, 8
+        mov al, [cb]
+        ret
+ink:    call pack
+        mov [col1], eax
+        mov [col2], eax
+        ret
+ink2:   call pack
+        mov [col2], eax
+        ret
+
+; shape: gx gy gw gh, corner radius gr, opacity ga. Gradient col1 (top) to col2.
+shape:  pushad
         call unreal
-        movzx ebx, word [gy]
-        movzx edx, word [gh]
-        movzx esi, word [gx]
-        movzx ebp, word [gw]
-        cmp esi, W
+        cld
+        mov word [row], 0
+.row:   mov bx, [row]
+        cmp bx, [gh]
         jae .done
+        movzx edi, word [gy]
+        movzx eax, bx
+        add edi, eax
+        cmp edi, H
+        jae .next
+        mov eax, [col1]         ; colour of this row
+        cmp eax, [col2]
+        je .flat
+        xor esi, esi            ; shift 0, 8, 16
+        mov dword [mix], 0
+.ch:    mov ecx, esi
+        mov eax, [col2]
+        shr eax, cl
+        and eax, 255
+        mov edx, [col1]
+        shr edx, cl
+        and edx, 255
+        sub eax, edx
+        movzx edx, word [row]
+        imul eax, edx
+        cdq
+        movzx ebp, word [gh]
+        idiv ebp
+        mov edx, [col1]
+        shr edx, cl
+        and edx, 255
+        add eax, edx
+        shl eax, cl
+        or [mix], eax
+        add esi, 8
+        cmp esi, 24
+        jb .ch
+        mov eax, [mix]
+.flat:  mov [mix], eax
+        xor ebp, ebp            ; inset for rounded corners
+        movzx eax, word [gr]
+        test eax, eax
+        jz .span
+        movzx ebx, word [row]
+        mov edx, eax
+        sub edx, ebx            ; d = r - row (top corners)
+        jg .round
+        movzx edx, word [gh]
+        sub edx, eax
+        neg edx
+        add edx, ebx
+        inc edx                 ; d = row - (h - r) + 1 (bottom corners)
+        jle .span
+.round: mov ecx, eax
+        imul ecx, ecx
+        imul edx, edx
+        sub ecx, edx
+        jns .sq
+        xor ecx, ecx
+.sq:    xor edx, edx            ; edx = isqrt(ecx)
+.sq1:   inc edx
+        mov esi, edx
+        imul esi, esi
+        cmp esi, ecx
+        jbe .sq1
+        dec edx
+        mov ebp, eax
+        sub ebp, edx
+.span:  movzx esi, word [gx]
+        add esi, ebp
+        movzx ecx, word [gw]
+        shl ebp, 1
+        sub ecx, ebp
+        jle .next
+        cmp esi, W
+        jae .next
         mov eax, W
         sub eax, esi
-        cmp ebp, eax
-        jbe .w
-        mov ebp, eax
-.w:     test ebp, ebp
-        jz .done
-        mov al, [gc]
-.row:   test edx, edx
-        jz .done
-        cmp ebx, H
-        jae .done
-        mov edi, ebx
-        imul edi, edi, W
+        cmp ecx, eax
+        jle .fit
+        mov ecx, eax
+.fit:   imul edi, edi, W
         add edi, esi
+        shl edi, 2
         add edi, BACK
-        mov ecx, ebp
-.px:    mov [fs:edi], al
-        inc edi
+        cmp word [ga], 255
+        jb .blend
+        mov eax, [mix]
+        a32 rep stosd
+        jmp .next
+.blend: movzx ebp, word [ga]    ; src * a + dst * (256 - a)
+        mov ebx, 256
+        sub ebx, ebp
+        mov eax, [mix]
+        and eax, 0xFF00FF
+        imul eax, ebp
+        mov [srb], eax
+        mov eax, [mix]
+        and eax, 0x00FF00
+        imul eax, ebp
+        mov [sg], eax
+.px:    mov eax, [fs:edi]
+        mov edx, eax
+        and eax, 0xFF00FF
+        and edx, 0x00FF00
+        imul eax, ebx
+        imul edx, ebx
+        add eax, [srb]
+        add edx, [sg]
+        and eax, 0xFF00FF00
+        and edx, 0x00FF0000
+        or eax, edx
+        shr eax, 8
+        mov [fs:edi], eax
+        add edi, 4
         dec ecx
         jnz .px
-        inc ebx
-        dec edx
+.next:  inc word [row]
         jmp .row
 .done:  popad
         ret
@@ -124,7 +251,8 @@ glabel: pop si
         call gtext
         jmp si
 
-gtext:  call unreal             ; si = text, gx gy gc; leaves si after the 0
+gtext:  call unreal             ; si = text at gx gy in col1; leaves si after the 0
+        cld
         mov cx, [gx]
 .ch:    lodsb
         test al, al
@@ -139,21 +267,22 @@ gtext:  call unreal             ; si = text, gx gy gc; leaves si after the 0
         imul edi, edi, W
         movzx eax, cx
         add edi, eax
+        shl edi, 2
         add edi, BACK
-        mov dl, [gc]
         push ds
+        mov edx, [col1]
         lds bp, [font]
         add bp, bx
         mov bx, 16
 .line:  mov al, [ds:bp]
-        mov dh, 8
+        mov ah, 8
 .bit:   shl al, 1
         jnc .skip
-        mov [fs:edi], dl
-.skip:  inc edi
-        dec dh
+        mov [fs:edi], edx
+.skip:  add edi, 4
+        dec ah
         jnz .bit
-        add edi, W-8
+        add edi, (W-8)*4
         inc bp
         dec bx
         jnz .line
@@ -226,7 +355,18 @@ gx dw 0
 gy dw 0
 gw dw 0
 gh dw 0
-gc dw 0
+gr dw 0
+ga dw 0
+cr dw 0
+cg dw 0
+cb dw 0
+row dw 0
+last dw 0
+col1 dd 0
+col2 dd 0
+mix dd 0
+srb dd 0
+sg dd 0
 mx dw W/2
 my dw H/2
 mb dw 0

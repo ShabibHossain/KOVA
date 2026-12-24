@@ -210,19 +210,61 @@ line:
     say "call flip",10
     jmp endline
 .g4:
-    cmp dword [rbx], "box<"
-    jne .g5
+    cmp dword [rbx], "ink<"
+    jne .i2
     add rbx, 4
-    garg "gx"
-    garg "gy"
-    garg "gw"
-    garg "gh"
-    garg "gc"
+    push qword 0
+    jmp .ink
+.i2:
+    cmp dword [rbx], "ink2"
+    jne .g4b
+    cmp byte [rbx+4], '<'
+    jne .g4b
+    add rbx, 5
+    push qword 1
+.ink:
+    garg "cr"
+    garg "cg"
+    garg "cb"
     call skipsp
     cmp byte [rbx], '>'
     jne bad
     inc rbx
-    say "call gbox",10
+    pop rax
+    test rax, rax
+    jnz .two
+    say "call ink",10
+    jmp endline
+.two:
+    say "call ink2",10
+    jmp endline
+.g4b:
+    cmp dword [rbx], "gfxo"
+    jne .g4c
+    cmp word [rbx+4], "ff"
+    jne .g4c
+    cmp byte [rbx+6], '>'
+    jne .g4c
+    add rbx, 7
+    say "call gfxoff",10
+    jmp endline
+.g4c:
+    cmp dword [rbx], "shap"
+    jne .g5
+    cmp word [rbx+4], "e<"
+    jne .g5
+    add rbx, 6
+    garg "gx"
+    garg "gy"
+    garg "gw"
+    garg "gh"
+    garg "gr"
+    garg "ga"
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "call shape",10
     jmp endline
 .g5:
     cmp dword [rbx], "labe"
@@ -232,7 +274,6 @@ line:
     add rbx, 6
     garg "gx"
     garg "gy"
-    garg "gc"
     call skipsp
     cmp byte [rbx], '!'
     jne .lv
