@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOVA OS</title>
+<style>
+body{background:#0b0d10;color:#d8dee9;font-family:monospace;text-align:center;margin:0;padding:24px}
+a{color:#88c0d0}
+#screen_container{display:inline-block;max-width:100%;overflow:auto;background:#000;border:1px solid #333;padding:8px;text-align:left}
+#screen_container>div{white-space:pre;font:14px/14px monospace}
+canvas{display:none}
+</style>
+</head>
+<body>
+<h1>KOVA OS</h1>
+<p>An OS shell written in Kova, a language with its compiler written in x86-64 assembly.</p>
+<p>Click the screen, then type <b>help</b> and press Enter.</p>
+<div id="screen_container"><div></div><canvas></canvas></div>
+<p><a href="https://github.com/ShabibHossain/KOVA">Source code</a> · runs on the <a href="https://github.com/copy/v86">v86</a> emulator</p>
+<script src="v86/libv86.js"></script>
+<script>
+new V86({
+  wasm_path: "v86/v86.wasm",
+  bios: { url: "v86/seabios.bin" },
+  vga_bios: { url: "v86/vgabios.bin" },
+  hda: { url: "os.bin" },
+  screen_container: document.getElementById("screen_container"),
+  autostart: true
+});
+</script>
+</body>
+</html>

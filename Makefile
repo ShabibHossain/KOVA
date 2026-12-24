@@ -21,3 +21,9 @@ clean:
 
 FORCE:
 .PHONY: all run clean FORCE
+
+# rebuild the browser demo image (v86 needs at least 1 MB)
+web: build/os.bin
+	cp build/os.bin docs/os.bin
+	truncate -s 1M docs/os.bin
+.PHONY: web

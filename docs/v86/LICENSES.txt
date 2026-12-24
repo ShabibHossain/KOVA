@@ -1,0 +1,2 @@
+v86 (libv86.js, v86.wasm): BSD-2-Clause, https://github.com/copy/v86
+SeaBIOS and VGABIOS: LGPLv3, https://www.seabios.org

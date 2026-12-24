@@ -5,6 +5,9 @@ The goal is KOVA OS: an operating system written in Kova.
 
 Status: text, numbers, math, conditions, loops, functions with inputs, raw memory, keyboard input and a small OS shell (help, clear, add).
 
+## Try it
+https://shabibhossain.github.io/KOVA/
+
 ## Layout
 - `compiler/` the Kova compiler (assembly)
 - `os/` KOVA OS (Kova)
