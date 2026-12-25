@@ -87,6 +87,26 @@ zi-?0?
 mx-?0?
 my-?0?
 mb-?0?
+sx-?0?
+sy-?0?
+bx-?0?
+by-?0?
+e0-?0?
+f0-?0?
+e1-?0?
+f1-?0?
+sh-?0?
+fx-?0?
+fy-?0?
+fw-?0?
+fh-?0?
+fz-?0?
+fq-?0?
+ry-?0?
+hi-?0?
+w1-?0?
+h1-?0?
+sa-?0?
 forge<title>
     if<w.?0?>
         label<a q !Files!>
@@ -112,6 +132,22 @@ forge<hl k>
     if<hov.k>
         ink<?255? ?255? ?255?>
     end
+seal
+forge<clearsel>
+    i-?0?
+    keep<i{?6?>
+        o-i-?1400?
+        poke<o ?0?>
+        i-i-?1?
+    stop
+seal
+forge<frame fx fy fw fh>
+    fz-fy-fh+?1?
+    fq-fx-fw+?1?
+    shape<fx fy fw ?1? ?0? ?255?>
+    shape<fx fz fw ?1? ?0? ?255?>
+    shape<fx fy ?1? fh ?0? ?255?>
+    shape<fq fy ?1? fh ?0? ?255?>
 seal
 forge<load>
     o-n\?8?-?1300?
@@ -163,8 +199,8 @@ forge<open m>
     grant<raise m>
 seal
 forge<save>
-    fwrite<npf ?24576?>
-    fwrite<cdf ?26624?>
+    fwrite<npf ?2048?>
+    fwrite<cdf ?4352?>
 seal
 forge<digits>
     d-?10000?
@@ -303,11 +339,11 @@ forge<reset>
     len-?3?
     dir-?1?
     cell-?100?
-    poke<?28672? cell>
+    poke<?6400? cell>
     dead-?0?
     i-?0?
     keep<i{?256?>
-        o-i-?28672?
+        o-i-?6400?
         poke<o cell>
         i-i-?1?
     stop
@@ -348,7 +384,7 @@ forge<step>
         o-head-?256?+i
         q-o*?256?
         q-q\?256?
-        o-o+q-?28672?
+        o-o+q-?6400?
         v-peek<o>
         if<v.cell>
             dead-?1?
@@ -360,7 +396,7 @@ forge<step>
         if<head}?255?>
             head-?0?
         end
-        o-head-?28672?
+        o-head-?6400?
         poke<o cell>
         if<cell.ap>
             if<len{?200?>
@@ -436,12 +472,12 @@ forge<draw>
         if<n.?1?>
             label<a q !notes.txt!>
             label<u q !todo.txt!>
-            b-?24576?
+            b-?2048?
             p-npp
         else
             label<a q !main.kva!>
             label<u q !game.kva!>
-            b-?26624?
+            b-?4352?
             p-cdp
         end
         grant<text>
@@ -465,7 +501,7 @@ forge<draw>
             o-head-?256?+i
             q-o*?256?
             q-q\?256?
-            o-o+q-?28672?
+            o-o+q-?6400?
             v-peek<o>
             q-v*?16?
             a-q\?16?
@@ -579,8 +615,9 @@ op-?0?
 fresh-?1?
 ap-?7?
 grant<reset>
-fread<npf ?24576?>
-fread<cdf ?26624?>
+grant<clearsel>
+fread<npf ?2048?>
+fread<cdf ?4352?>
 alive-?1?
 down-?0?
 menu-?0?
@@ -602,6 +639,10 @@ keep<alive.?1?>
     mx-mousex>
     my-mousey>
     mb-mouseb>
+    sh-peek<?1047?>
+    t-sh*?4?
+    t-t\?4?
+    sh-sh+t
     if<since{?99?>
         since-since-?1?
     end
@@ -634,8 +675,53 @@ keep<alive.?1?>
         dirty-?1?
     end
     if<mb.?0?>
+        if<drag.?3?>
+            dirty-?1?
+        end
         down-?0?
         drag-?0?
+    end
+    if<drag.?3? anb mb.?1?>
+        if<mx,bx ro my,by>
+            bx-mx
+            by-my
+            dirty-?1?
+        end
+        e0-sx
+        if<mx{e0>
+            e0-mx
+        end
+        e1-sx
+        if<mx}e1>
+            e1-mx
+        end
+        f0-sy
+        if<my{f0>
+            f0-my
+        end
+        f1-sy
+        if<my}f1>
+            f1-my
+        end
+        ic-?0?
+        keep<ic{?6?>
+            q-ic\?90?
+            t-q-?8?
+            u-q-?78?
+            hi-?0?
+            if<e1}.?24? anb e0{.?100? anb f1}.t anb f0{.u>
+                hi-?1?
+            end
+            o-ic-?1400?
+            if<hi.?1?>
+                poke<o ?1?>
+            else
+                if<sh.?0?>
+                    poke<o ?0?>
+                end
+            end
+            ic-ic-?1?
+        stop
     end
     if<mb.?1? anb down.?0?>
         down-?1?
@@ -730,13 +816,13 @@ keep<alive.?1?>
                                     grant<save>
                                     npf-row
                                     npp-?0?
-                                    fread<npf ?24576?>
+                                    fread<npf ?2048?>
                                     grant<open ?1?>
                                 else
                                     grant<save>
                                     cdf-row
                                     cdp-?0?
-                                    fread<cdf ?26624?>
+                                    fread<cdf ?4352?>
                                     grant<open ?2?>
                                 end
                             end
@@ -752,7 +838,7 @@ keep<alive.?1?>
                             npf-?1?
                         end
                         npp-?0?
-                        fread<npf ?24576?>
+                        fread<npf ?2048?>
                     end
                     if<n.?2? anb my{t>
                         grant<save>
@@ -762,7 +848,7 @@ keep<alive.?1?>
                             cdf-?3?
                         end
                         cdp-?0?
-                        fread<cdf ?26624?>
+                        fread<cdf ?4352?>
                     end
                     t-wy-?80?
                     u-wx-?12?
@@ -822,16 +908,50 @@ keep<alive.?1?>
                 end
             end
         end
-        if<done.?0? anb mx{?120? anb my{?540?>
+        if<done.?0?>
+            done-?1?
             ic-my*?90?
-            if<ic.last anb since{?30?>
-                grant<open ic>
+            q-ic\?90?
+            ry-my+q
+            hi-?0?
+            if<mx}.?24? anb mx{.?100? anb ry}.?8? anb ry{.?78? anb my{?540?>
+                hi-?1?
             end
-            last-ic
-            since-?0?
+            if<hi.?1?>
+                o-ic-?1400?
+                v-peek<o>
+                if<sh}?0?>
+                    if<v.?1?>
+                        poke<o ?0?>
+                    else
+                        poke<o ?1?>
+                    end
+                else
+                    if<v.?0?>
+                        grant<clearsel>
+                        o-ic-?1400?
+                        poke<o ?1?>
+                    end
+                end
+                if<ic.last anb since{?30?>
+                    grant<open ic>
+                end
+                last-ic
+                since-?0?
+            else
+                if<sh.?0?>
+                    grant<clearsel>
+                end
+                sx-mx
+                sy-my
+                bx-mx
+                by-my
+                drag-?3?
+            end
+            dirty-?1?
         end
     end
-    if<drag}?0?>
+    if<drag}?0? anb drag{?3?>
         n-top
         grant<load>
         o-n\?8?-?1300?
@@ -892,13 +1012,13 @@ keep<alive.?1?>
             grant<save>
         end
         if<top.?1?>
-            b-?24576?
+            b-?2048?
             p-npp
             grant<type>
             npp-p
         end
         if<top.?2?>
-            b-?26624?
+            b-?4352?
             p-cdp
             grant<type>
             cdp-p
@@ -985,6 +1105,15 @@ keep<alive.?1?>
         ic-?0?
         keep<ic{?6?>
             q-ic\?90?-?12?
+            o-ic-?1400?
+            v-peek<o>
+            if<v.?1?>
+                t-q+?6?
+                ink<?184? ?214? ?242?>
+                shape<?22? t ?76? ?70? ?4? ?110?>
+                ink<?255? ?255? ?255?>
+                grant<frame ?22? t ?76? ?70?>
+            end
             ink<?192? ?192? ?192?>
             shape<?36? q ?44? ?44? ?4? ?255?>
             ink<?10? ?36? ?106?>
@@ -1007,6 +1136,14 @@ keep<alive.?1?>
             end
             zi-zi-?1?
         stop
+        if<drag.?3? anb mb.?1?>
+            w1-e1+e0
+            h1-f1+f0
+            ink<?60? ?130? ?220?>
+            shape<e0 f0 w1 h1 ?0? ?80?>
+            ink<?255? ?255? ?255?>
+            grant<frame e0 f0 w1 h1>
+        end
         ink<?192? ?192? ?192?>
         shape<?0? ?648? ?1360? ?32? ?0? ?255?>
         ink<?64? ?64? ?64?>

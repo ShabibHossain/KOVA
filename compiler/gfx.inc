@@ -112,7 +112,7 @@ framewait:
 
 cursor: pushad                  ; move the pointer without redrawing the screen
         call unreal
-        mov bp, 16              ; put back what was under the old one
+        mov bp, 20              ; put back what was under the old one
         movzx ebx, word [oldy]
 .r:     cmp ebx, H
         jae .new
@@ -138,10 +138,11 @@ cursor: pushad                  ; move the pointer without redrawing the screen
         popad
         jmp framewait_entry
 
-drawcur: mov ax, [mx]           ; white arrow, black edge, straight to the screen
+drawcur: mov ax, [mx]           ; arrow sprite: 1 = black edge, 2 = white fill
         mov [oldx], ax
         mov ax, [my]
         mov [oldy], ax
+        mov si, curtab
         xor dx, dx              ; row
 .r:     movzx edi, word [oldy]
         movzx eax, dx
@@ -154,27 +155,46 @@ drawcur: mov ax, [mx]           ; white arrow, black edge, straight to the scree
         shl edi, 2
         add edi, [lfb]
         xor cx, cx              ; column
-.p:     mov bx, [oldx]
+.p:     lodsb
+        test al, al
+        jz .n
+        mov bx, [oldx]
         add bx, cx
         cmp bx, W
-        jae .next
-        xor eax, eax
-        test cx, cx
-        jz .put
-        cmp cx, dx
-        je .put
-        cmp dx, 15
-        je .put
-        mov eax, 0xFFFFFF
-.put:   mov [fs:edi], eax
-        add edi, 4
+        jae .n
+        mov ebx, 0xFFFFFF
+        cmp al, 1
+        jne .put
+        xor ebx, ebx
+.put:   mov [fs:edi], ebx
+.n:     add edi, 4
         inc cx
-        cmp cx, dx
-        jbe .p
-.next:  inc dx
-        cmp dx, 16
+        cmp cx, 12
+        jb .p
+        inc dx
+        cmp dx, 19
         jb .r
 .done:  ret
+curtab:
+        db 1,0,0,0,0,0,0,0,0,0,0,0
+        db 1,1,0,0,0,0,0,0,0,0,0,0
+        db 1,2,1,0,0,0,0,0,0,0,0,0
+        db 1,2,2,1,0,0,0,0,0,0,0,0
+        db 1,2,2,2,1,0,0,0,0,0,0,0
+        db 1,2,2,2,2,1,0,0,0,0,0,0
+        db 1,2,2,2,2,2,1,0,0,0,0,0
+        db 1,2,2,2,2,2,2,1,0,0,0,0
+        db 1,2,2,2,2,2,2,2,1,0,0,0
+        db 1,2,2,2,2,2,2,2,2,1,0,0
+        db 1,2,2,2,2,2,2,2,2,2,1,0
+        db 1,2,2,2,2,2,2,1,1,1,1,1
+        db 1,2,2,1,2,2,2,1,0,0,0,0
+        db 1,2,2,1,0,1,2,2,2,1,0,0
+        db 1,2,1,0,0,1,2,2,2,1,0,0
+        db 1,1,0,0,0,0,1,2,2,1,0,0
+        db 1,0,0,0,0,0,1,2,2,1,0,0
+        db 0,0,0,0,0,0,1,2,2,1,0,0
+        db 0,0,0,0,0,0,0,1,1,0,0,0
 
 framewait_entry:
         pushad
