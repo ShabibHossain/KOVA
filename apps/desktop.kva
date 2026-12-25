@@ -1,19 +1,603 @@
-/ desktop.kvex - styled after BIBI OS
+w-?0?
+k-?0?
+go-?0?
+f-?0?
+q2-?0?
+/ desktop.kvex - window manager and all apps
 / remember: - adds, + subtracts, \ multiplies, * divides
+/ window i: 8 bytes at 1300 (x y w h in 8px steps, state 0 shut 1 open 2 min 3 max). z order at 1360
+o-?0?
+v-?0?
+wx-?0?
+wy-?0?
+ww-?0?
+wh-?0?
+st-?0?
+j-?0?
+i-?0?
+n-?0?
+d-?0?
+on-?0?
+e-?0?
+f-?0?
+gx-?0?
+ln-?0?
+p-?0?
+c-?0?
+ins-?0?
+x-?0?
+y-?0?
+mxx-?0?
+myy-?0?
+ap-?0?
+q-?0?
+head-?0?
+len-?0?
+dir-?0?
+cell-?0?
+dead-?0?
+cx-?0?
+a-?0?
+u-?0?
+t-?0?
+b-?0?
+gy-?0?
+val-?0?
+npf-?0?
+cdf-?0?
+npp-?0?
+cdp-?0?
+acc-?0?
+ent-?0?
+op-?0?
+fresh-?0?
+alive-?0?
+down-?0?
+menu-?0?
+drag-?0?
+sel-?0?
+desk-?0?
+hov-?0?
+since-?0?
+last-?0?
+tick-?0?
+dirty-?0?
+top-?0?
+m-?0?
+hit-?0?
+r-?0?
+s-?0?
+h-?0?
+done-?0?
+c3-?0?
+c2-?0?
+c1-?0?
+ox-?0?
+oy-?0?
+row-?0?
+col-?0?
+k-?0?
+dg-?0?
+ic-?0?
+sc-?0?
+cr-?0?
+cg-?0?
+cb-?0?
+zi-?0?
+mx-?0?
+my-?0?
+mb-?0?
+forge<title>
+    if<w.?0?>
+        label<a q !Files!>
+    end
+    if<w.?1?>
+        label<a q !Notepad!>
+    end
+    if<w.?2?>
+        label<a q !Code Editor!>
+    end
+    if<w.?3?>
+        label<a q !Snake!>
+    end
+    if<w.?4?>
+        label<a q !Calculator!>
+    end
+    if<w.?5?>
+        label<a q !Hello!>
+    end
+seal
+forge<hl k>
+    ink<?0? ?0? ?0?>
+    if<hov.k>
+        ink<?255? ?255? ?255?>
+    end
+seal
+forge<load>
+    o-n\?8?-?1300?
+    v-peek<o>
+    wx-v\?8?
+    o-o-?1?
+    v-peek<o>
+    wy-v\?8?
+    o-o-?1?
+    v-peek<o>
+    ww-v\?8?
+    o-o-?1?
+    v-peek<o>
+    wh-v\?8?
+    o-o-?1?
+    st-peek<o>
+    if<st.?3?>
+        wx-?0?
+        wy-?0?
+        ww-?1360?
+        wh-?648?
+    end
+seal
+forge<setst m val>
+    o-m\?8?-?1304?
+    poke<o val>
+seal
+forge<raise m>
+    j-?0?
+    i-?0?
+    keep<i{?6?>
+        o-i-?1360?
+        v-peek<o>
+        if<v,m>
+            o-j-?1360?
+            poke<o v>
+            j-j-?1?
+        end
+        i-i-?1?
+    stop
+    poke<?1365? m>
+seal
+forge<open m>
+    n-m
+    grant<load>
+    if<st.?0? ro st.?2?>
+        grant<setst m ?1?>
+    end
+    grant<raise m>
+seal
+forge<save>
+    fwrite<npf ?24576?>
+    fwrite<cdf ?26624?>
+seal
+forge<digits>
+    d-?10000?
+    on-?0?
+    keep<d}?0?>
+        e-val*d
+        e-e\?1?
+        f-e*?10?
+        f-f\?10?
+        e-e+f
+        if<e}?0? ro d.?1?>
+            on-?1?
+        end
+        if<on.?1?>
+            e-e-?48?
+            glyph<gx gy e>
+            gx-gx-?9?
+        end
+        d-d*?10?
+    stop
+seal
+/ ---- editor: b = buffer, p = cursor, ln = length
+forge<measure>
+    ln-?0?
+    o-b
+    v-peek<o>
+    keep<v,?0? anb ln{?1999?>
+        ln-ln-?1?
+        o-b-ln
+        v-peek<o>
+    stop
+    if<p}ln>
+        p-ln
+    end
+seal
+forge<type>
+    grant<measure>
+    if<sc.?75? anb p}?0?>
+        p-p+?1?
+    end
+    if<sc.?77? anb p{ln>
+        p-p-?1?
+    end
+    if<sc.?72?>
+        go-?1?
+        keep<go.?1? anb p}?0?>
+            p-p+?1?
+            o-b-p
+            v-peek<o>
+            if<v.?10?>
+                go-?0?
+            end
+        stop
+    end
+    if<sc.?80?>
+        go-?1?
+        keep<go.?1? anb p{ln>
+            o-b-p
+            v-peek<o>
+            p-p-?1?
+            if<v.?10?>
+                go-?0?
+            end
+        stop
+    end
+    if<c.?8? anb p}?0?>
+        p-p+?1?
+        i-p
+        keep<i{ln>
+            o-b-i-?1?
+            v-peek<o>
+            o-b-i
+            poke<o v>
+            i-i-?1?
+        stop
+    end
+    if<c.?13?>
+        c-?10?
+    end
+    ins-?0?
+    if<c}.?32? anb c{?127?>
+        ins-?1?
+    end
+    if<c.?10?>
+        ins-?1?
+    end
+    if<ins.?1? anb ln{?1999?>
+        i-ln-?1?
+        keep<i}p>
+            o-b-i+?1?
+            v-peek<o>
+            o-b-i
+            poke<o v>
+            i-i+?1?
+        stop
+        o-b-p
+        poke<o c>
+        p-p-?1?
+    end
+seal
+forge<text>
+    grant<measure>
+    x-wx-?16?
+    y-wy-?66?
+    mxx-wx-ww+?20?
+    myy-wy-wh+?22?
+    i-?0?
+    keep<i{.ln anb y{myy>
+        if<i.p anb top.n>
+            ink<?10? ?36? ?106?>
+            shape<x y ?2? ?16? ?0? ?255?>
+            ink<?0? ?0? ?0?>
+        end
+        o-b-i
+        v-peek<o>
+        if<v.?10?>
+            x-wx-?16?
+            y-y-?18?
+        else
+            if<i{ln anb x{mxx>
+                glyph<x y v>
+                x-x-?8?
+            end
+        end
+        i-i-?1?
+    stop
+seal
+forge<apple>
+    ap-ap\?37?-?11?
+    q-ap*?224?
+    q-q\?224?
+    ap-ap+q
+seal
+forge<reset>
+    head-?0?
+    len-?3?
+    dir-?1?
+    cell-?100?
+    poke<?28672? cell>
+    dead-?0?
+    i-?0?
+    keep<i{?256?>
+        o-i-?28672?
+        poke<o cell>
+        i-i-?1?
+    stop
+    grant<apple>
+seal
+forge<step>
+    cx-cell*?16?
+    cx-cx\?16?
+    cx-cell+cx
+    if<dir.?0?>
+        if<cell{?16?>
+            dead-?1?
+        else
+            cell-cell+?16?
+        end
+    end
+    if<dir.?1?>
+        if<cx.?15?>
+            dead-?1?
+        end
+        cell-cell-?1?
+    end
+    if<dir.?2?>
+        cell-cell-?16?
+        if<cell}?223?>
+            dead-?1?
+        end
+    end
+    if<dir.?3?>
+        if<cx.?0?>
+            dead-?1?
+        else
+            cell-cell+?1?
+        end
+    end
+    i-?0?
+    keep<i{len>
+        o-head-?256?+i
+        q-o*?256?
+        q-q\?256?
+        o-o+q-?28672?
+        v-peek<o>
+        if<v.cell>
+            dead-?1?
+        end
+        i-i-?1?
+    stop
+    if<dead.?0?>
+        head-head-?1?
+        if<head}?255?>
+            head-?0?
+        end
+        o-head-?28672?
+        poke<o cell>
+        if<cell.ap>
+            if<len{?200?>
+                len-len-?1?
+            end
+            grant<apple>
+        end
+    end
+seal
+forge<draw>
+    a-wx-?6?
+    q-wy-?6?
+    ink<?17? ?17? ?17?>
+    shape<a q ww wh ?0? ?255?>
+    ink<?192? ?192? ?192?>
+    shape<wx wy ww wh ?0? ?255?>
+    ink<?110? ?110? ?110?>
+    if<top.n>
+        ink<?10? ?36? ?106?>
+    end
+    shape<wx wy ww ?28? ?0? ?255?>
+    a-wx-?8?
+    q-wy-?5?
+    ink<?255? ?255? ?255?>
+    w-n
+    grant<title>
+    ink<?64? ?64? ?64?>
+    a-wx-ww+?74?
+    q-wy-?4?
+    shape<a q ?22? ?20? ?0? ?255?>
+    a-a-?24?
+    shape<a q ?22? ?20? ?0? ?255?>
+    a-a-?24?
+    ink<?192? ?32? ?32?>
+    shape<a q ?22? ?20? ?0? ?255?>
+    ink<?255? ?255? ?255?>
+    a-wx-ww+?68?
+    q-wy-?2?
+    label<a q !_!>
+    a-wx-ww+?43?
+    q-wy-?9?
+    shape<a q ?10? ?10? ?0? ?255?>
+    a-wx-ww+?20?
+    q-wy-?5?
+    label<a q !X!>
+    a-wx-?8?
+    q-wy-?36?
+    u-ww+?16?
+    t-wh+?44?
+    ink<?255? ?255? ?255?>
+    shape<a q u t ?0? ?255?>
+    ink<?0? ?0? ?0?>
+    a-wx-?16?
+    if<n.?0?>
+        if<sel{?4?>
+            ink<?184? ?214? ?242?>
+            q-sel\?22?-wy-?40?
+            shape<a q ?150? ?22? ?0? ?255?>
+            ink<?0? ?0? ?0?>
+        end
+        q-wy-?42?
+        label<a q !notes.txt!>
+        q-q-?22?
+        label<a q !todo.txt!>
+        q-q-?22?
+        label<a q !main.kva!>
+        q-q-?22?
+        label<a q !game.kva!>
+    end
+    if<n.?1? ro n.?2?>
+        q-wy-?40?
+        u-wx-?128?
+        if<n.?1?>
+            label<a q !notes.txt!>
+            label<u q !todo.txt!>
+            b-?24576?
+            p-npp
+        else
+            label<a q !main.kva!>
+            label<u q !game.kva!>
+            b-?26624?
+            p-cdp
+        end
+        grant<text>
+    end
+    if<n.?3?>
+        u-ww+?20?*?16?
+        t-wh+?48?*?14?
+        if<t{u>
+            u-t
+        end
+        q-ap*?16?
+        a-q\?16?
+        a-ap+a\u-wx-?10?
+        q-q\u-wy-?38?
+        t-u+?1?
+        ink<?192? ?32? ?32?>
+        shape<a q t t ?0? ?255?>
+        ink<?30? ?123? ?74?>
+        i-?0?
+        keep<i{len>
+            o-head-?256?+i
+            q-o*?256?
+            q-q\?256?
+            o-o+q-?28672?
+            v-peek<o>
+            q-v*?16?
+            a-q\?16?
+            a-v+a\u-wx-?10?
+            q-q\u-wy-?38?
+            shape<a q t t ?0? ?255?>
+            i-i-?1?
+        stop
+        if<dead.?1?>
+            ink<?0? ?0? ?0?>
+            a-wx-?20?
+            q-wy-?44?
+            label<a q !Game over - press r!>
+        end
+    end
+    if<n.?4?>
+        gx-wx-?24?
+        gy-wy-?46?
+        val-acc
+        if<fresh.?0?>
+            val-ent
+        end
+        grant<digits>
+        u-wx-?24?
+        q-wy-?84?
+        label<u q !7!>
+        u-wx-?80?
+        q-wy-?84?
+        label<u q !8!>
+        u-wx-?136?
+        q-wy-?84?
+        label<u q !9!>
+        u-wx-?192?
+        q-wy-?84?
+        label<u q !+!>
+        u-wx-?24?
+        q-wy-?124?
+        label<u q !4!>
+        u-wx-?80?
+        q-wy-?124?
+        label<u q !5!>
+        u-wx-?136?
+        q-wy-?124?
+        label<u q !6!>
+        u-wx-?192?
+        q-wy-?124?
+        label<u q !-!>
+        u-wx-?24?
+        q-wy-?164?
+        label<u q !1!>
+        u-wx-?80?
+        q-wy-?164?
+        label<u q !2!>
+        u-wx-?136?
+        q-wy-?164?
+        label<u q !3!>
+        u-wx-?192?
+        q-wy-?164?
+        label<u q !x!>
+        u-wx-?24?
+        q-wy-?204?
+        label<u q !C!>
+        u-wx-?80?
+        q-wy-?204?
+        label<u q !0!>
+        u-wx-?136?
+        q-wy-?204?
+        label<u q !=!>
+        u-wx-?192?
+        q-wy-?204?
+        label<u q !/!>
+    end
+    if<n.?5?>
+        q-wy-?50?
+        label<a q !Hello from KOVA OS!>
+    end
+    if<st,?3?>
+        ink<?64? ?64? ?64?>
+        a-wx-ww+?14?
+        q-wy-wh+?14?
+        shape<a q ?12? ?12? ?0? ?255?>
+    end
+seal
 gfx>
 mouse>
+n-?0?
+keep<n{?6?>
+    o-n-?1360?
+    poke<o n>
+    o-n\?8?-?1300?
+    a-n\?5?-?20?
+    q-n\?4?-?5?
+    poke<o a>
+    o-o-?1?
+    poke<o q>
+    o-o-?1?
+    poke<o ?58?>
+    o-o-?1?
+    poke<o ?42?>
+    o-o-?1?
+    poke<o ?0?>
+    n-n-?1?
+stop
+npf-?0?
+cdf-?2?
+npp-?0?
+cdp-?0?
+acc-?0?
+ent-?0?
+op-?0?
+fresh-?1?
+ap-?7?
+grant<reset>
+fread<npf ?24576?>
+fread<cdf ?26624?>
 alive-?1?
 down-?0?
 menu-?0?
-win-?0?
 drag-?0?
-wx-?500?
-wy-?140?
 sel-?9?
-since-?99?
 desk-?0?
 hov-?9?
+since-?99?
+last-?99?
+tick-?0?
 dirty-?1?
+top-?9?
+m-peek<?1504?>
+if<m}?0?>
+    m-m+?1?
+    grant<open m>
+end
 keep<alive.?1?>
     mx-mousex>
     my-mousey>
@@ -21,12 +605,29 @@ keep<alive.?1?>
     if<since{?99?>
         since-since-?1?
     end
+    top-?9?
+    hit-?9?
+    i-?0?
+    keep<i{?6?>
+        o-i-?1360?
+        n-peek<o>
+        grant<load>
+        if<st.?1? ro st.?3?>
+            top-n
+            r-wx-ww
+            s-wy-wh
+            if<mx}.wx anb mx{r anb my}.wy anb my{s>
+                hit-n
+            end
+        end
+        i-i-?1?
+    stop
     h-?9?
     if<menu}?0? anb mx{?204? anb my}.?562? anb my{?646?>
         h-my+?562?*?28?
     end
-    if<menu.?2? anb mx}.?208? anb mx{?378? anb my}.?562? anb my{?618?>
-        h-my+?562?*?28?-?3?
+    if<menu.?2? anb mx}.?208? anb mx{?378? anb my}.?478? anb my{?646?>
+        h-my+?478?*?28?-?3?
     end
     if<h,hov>
         hov-h
@@ -45,6 +646,7 @@ keep<alive.?1?>
             if<h.?0?>
                 menu-?2?
             else
+                menu-?0?
                 if<h.?1?>
                     desk-desk-?1?
                     if<desk}?5?>
@@ -54,71 +656,291 @@ keep<alive.?1?>
                 if<h.?2?>
                     alive-?0?
                 end
-                if<h.?3?>
-                    poke<?1504? ?1?>
-                    alive-?0?
+                if<h}.?3? anb h{?9?>
+                    m-h+?3?
+                    grant<open m>
                 end
-                if<h.?4?>
-                    win-?1?
-                end
-                menu-?0?
             end
         end
-        if<done.?0? anb mx{?92? anb my}.?650?>
-            menu-?1?
+        if<done.?0? anb my}.?648?>
             done-?1?
-        end
-        r-wx-?360?
-        s-wy-?240?
-        if<done.?0? anb win.?1? anb mx}.wx anb mx{r anb my}.wy anb my{s>
-            done-?1?
-            c-wx-?334?
-            t-wy-?28?
-            if<my{t>
-                if<mx}.c>
-                    win-?0?
-                else
-                    drag-?1?
-                    ox-mx+wx
-                    oy-my+wy
-                end
-            else
-                t-wy-?40?
-                if<my}.t>
-                    row-my+t*?22?
-                    if<row{?4?>
-                        if<row.sel anb since{?24?>
-                            f-row-?1?
-                            poke<?1504? f>
-                            alive-?0?
-                        end
-                        sel-row
-                        since-?0?
+            if<mx{?92?>
+                menu-?1?
+            end
+            if<mx}.?100? anb mx{?880?>
+                m-mx+?100?*?130?
+                n-m
+                grant<load>
+                if<st}?0?>
+                    if<top.m>
+                        grant<setst m ?2?>
+                    else
+                        grant<open m>
                     end
                 end
             end
         end
-        if<done.?0? anb mx{?110? anb my{?90?>
-            poke<?1504? ?1?>
-            alive-?0?
+        if<done.?0? anb hit{?9?>
+            done-?1?
+            grant<raise hit>
+            n-hit
+            grant<load>
+            r-wx-ww
+            s-wy-wh
+            t-wy-?28?
+            if<my{t>
+                c3-r+?26?
+                c2-r+?50?
+                c1-r+?74?
+                if<mx}.c3>
+                    grant<setst n ?0?>
+                    grant<save>
+                else
+                    if<mx}.c2>
+                        if<st.?3?>
+                            grant<setst n ?1?>
+                        else
+                            grant<setst n ?3?>
+                        end
+                    else
+                        if<mx}.c1>
+                            grant<setst n ?2?>
+                        else
+                            if<st.?1?>
+                                drag-?1?
+                                ox-mx+wx
+                                oy-my+wy
+                            end
+                        end
+                    end
+                end
+            else
+                r-r+?18?
+                s-s+?18?
+                t-wy-?62?
+                if<st.?1? anb mx}.r anb my}.s>
+                    drag-?2?
+                else
+                    f-t-?12?
+                    if<n.?0? anb my}.f>
+                        row-my+f*?22?
+                        if<row{?4?>
+                            if<row.sel anb since{?30?>
+                                if<row{?2?>
+                                    grant<save>
+                                    npf-row
+                                    npp-?0?
+                                    fread<npf ?24576?>
+                                    grant<open ?1?>
+                                else
+                                    grant<save>
+                                    cdf-row
+                                    cdp-?0?
+                                    fread<cdf ?26624?>
+                                    grant<open ?2?>
+                                end
+                            end
+                            sel-row
+                            since-?0?
+                        end
+                    end
+                    if<n.?1? anb my{t>
+                        grant<save>
+                        npf-?0?
+                        t-wx-?120?
+                        if<mx}.t>
+                            npf-?1?
+                        end
+                        npp-?0?
+                        fread<npf ?24576?>
+                    end
+                    if<n.?2? anb my{t>
+                        grant<save>
+                        cdf-?2?
+                        t-wx-?120?
+                        if<mx}.t>
+                            cdf-?3?
+                        end
+                        cdp-?0?
+                        fread<cdf ?26624?>
+                    end
+                    t-wy-?80?
+                    u-wx-?12?
+                    if<n.?4? anb my}.t anb mx}.u>
+                        col-mx+u*?56?
+                        row-my+t*?40?
+                        if<col{?4? anb row{?4?>
+                            k-row\?4?-col
+                            dg-?99?
+                            if<col{?3? anb row{?3?>
+                                q2-row\?3?
+                                dg-?7?+q2
+                                dg-dg-col
+                            end
+                            if<k.?13?>
+                                dg-?0?
+                            end
+                            if<dg{?10?>
+                                if<fresh.?1?>
+                                    ent-?0?
+                                    fresh-?0?
+                                end
+                                ent-ent\?10?-dg
+                            end
+                            if<k.?12?>
+                                acc-?0?
+                                ent-?0?
+                                op-?0?
+                                fresh-?1?
+                            end
+                            if<col.?3? ro k.?14?>
+                                if<fresh.?0?>
+                                    if<op.?0?>
+                                        acc-ent
+                                    end
+                                    if<op.?1?>
+                                        acc-acc-ent
+                                    end
+                                    if<op.?2?>
+                                        acc-acc+ent
+                                    end
+                                    if<op.?3?>
+                                        acc-acc\ent
+                                    end
+                                    if<op.?4? anb ent}?0?>
+                                        acc-acc*ent
+                                    end
+                                    fresh-?1?
+                                end
+                                op-row-?1?
+                                if<k.?14?>
+                                    op-?0?
+                                end
+                            end
+                        end
+                    end
+                end
+            end
         end
-        if<done.?0? anb mx{?110? anb my}.?100? anb my{?190?>
-            win-?1?
+        if<done.?0? anb mx{?120? anb my{?540?>
+            ic-my*?90?
+            if<ic.last anb since{?30?>
+                grant<open ic>
+            end
+            last-ic
+            since-?0?
         end
     end
-    if<drag.?1? anb mx}.ox anb my}.oy>
-        nx-mx+ox
-        ny-my+oy
-        if<nx{?1000? anb ny{?400?>
-            if<nx,wx ro ny,wy>
-                wx-nx
-                wy-ny
-                dirty-?1?
+    if<drag}?0?>
+        n-top
+        grant<load>
+        o-n\?8?-?1300?
+        if<drag.?1?>
+            a-?0?
+            q-?0?
+            if<mx}ox>
+                a-mx+ox*?8?
+            end
+            if<my}oy>
+                q-my+oy*?8?
+            end
+            if<a}?150?>
+                a-?150?
+            end
+            if<q}?76?>
+                q-?76?
+            end
+        else
+            o-o-?2?
+            a-?30?
+            q-?20?
+            if<mx}wx>
+                a-mx+wx-?8?*?8?
+            end
+            if<my}wy>
+                q-my+wy-?8?*?8?
+            end
+            if<a{?30?>
+                a-?30?
+            end
+            if<q{?20?>
+                q-?20?
+            end
+        end
+        v-peek<o>
+        if<v,a>
+            poke<o a>
+            dirty-?1?
+        end
+        o-o-?1?
+        v-peek<o>
+        if<v,q>
+            poke<o q>
+            dirty-?1?
+        end
+    end
+    k-scan>
+    if<k,?0?>
+        dirty-?1?
+        sc-k*?256?
+        t-sc\?256?
+        c-k+t
+        if<c.?27?>
+            alive-?0?
+        end
+        if<c.?19?>
+            grant<save>
+        end
+        if<top.?1?>
+            b-?24576?
+            p-npp
+            grant<type>
+            npp-p
+        end
+        if<top.?2?>
+            b-?26624?
+            p-cdp
+            grant<type>
+            cdp-p
+        end
+        if<top.?3?>
+            if<c.?119? ro sc.?72?>
+                dir-?0?
+            end
+            if<c.?100? ro sc.?77?>
+                dir-?1?
+            end
+            if<c.?115? ro sc.?80?>
+                dir-?2?
+            end
+            if<c.?97? ro sc.?75?>
+                dir-?3?
+            end
+            if<c.?114?>
+                grant<reset>
             end
         end
     end
-
+    if<top.?3? anb dead.?0?>
+        tick-tick-?1?
+        if<tick}.?9?>
+            tick-?0?
+            grant<step>
+            dirty-?1?
+        end
+    end
     if<dirty.?1?>
+        top-?9?
+        i-?0?
+        keep<i{?6?>
+            o-i-?1360?
+            n-peek<o>
+            grant<load>
+            if<st.?1? ro st.?3?>
+                top-n
+            end
+            i-i-?1?
+        stop
         cr-?43?
         cg-?108?
         cb-?176?
@@ -160,65 +982,55 @@ keep<alive.?1?>
         shape<?626? ?266? ?108? ?108? ?54? ?255?>
         ink<?255? ?255? ?255?>
         label<?668? ?312? !KA!>
-        / icons
-        shape<?38? ?16? ?36? ?44? ?0? ?255?>
-        label<?18? ?68? !Notepad!>
-        ink<?240? ?196? ?80?>
-        shape<?30? ?112? ?24? ?10? ?2? ?255?>
-        shape<?30? ?118? ?52? ?36? ?2? ?255?>
-        ink<?255? ?255? ?255?>
-        label<?32? ?166? !Files!>
-        if<win.?1?>
-            a-wx-?6?
-            b-wy-?6?
-            ink<?17? ?17? ?17?>
-            shape<a b ?360? ?240? ?0? ?255?>
+        ic-?0?
+        keep<ic{?6?>
+            q-ic\?90?-?12?
             ink<?192? ?192? ?192?>
-            shape<wx wy ?360? ?240? ?0? ?255?>
+            shape<?36? q ?44? ?44? ?4? ?255?>
             ink<?10? ?36? ?106?>
-            shape<wx wy ?360? ?28? ?0? ?255?>
-            ink<?192? ?32? ?32?>
-            a-wx-?334?
-            b-wy-?4?
-            shape<a b ?22? ?20? ?0? ?255?>
+            u-q-?5?
+            shape<?41? u ?34? ?12? ?0? ?255?>
+            q-q-?48?
             ink<?255? ?255? ?255?>
-            a-wx-?340?
-            b-wy-?5?
-            label<a b !X!>
-            a-wx-?8?
-            label<a b !File Explorer!>
-            b-wy-?36?
-            shape<a b ?344? ?196? ?0? ?255?>
-            if<sel{?4?>
-                ink<?184? ?214? ?242?>
-                b-sel\?22?-wy-?40?
-                shape<a b ?344? ?22? ?0? ?255?>
+            w-ic
+            a-?14?
+            grant<title>
+            ic-ic-?1?
+        stop
+        zi-?0?
+        keep<zi{?6?>
+            o-zi-?1360?
+            n-peek<o>
+            grant<load>
+            if<st.?1? ro st.?3?>
+                grant<draw>
             end
-            ink<?0? ?0? ?0?>
-            a-wx-?14?
-            b-wy-?42?
-            label<a b !notes.txt!>
-            b-b-?22?
-            label<a b !todo.txt!>
-            b-b-?22?
-            label<a b !main.kva!>
-            b-b-?22?
-            label<a b !game.kva!>
-        end
-        / taskbar
+            zi-zi-?1?
+        stop
         ink<?192? ?192? ?192?>
         shape<?0? ?648? ?1360? ?32? ?0? ?255?>
-        ink<?255? ?255? ?255?>
-        shape<?0? ?648? ?1360? ?2? ?0? ?255?>
         ink<?64? ?64? ?64?>
-        if<menu}?0?>
-            ink<?10? ?36? ?106?>
-        end
         shape<?4? ?652? ?88? ?24? ?0? ?255?>
         ink<?255? ?255? ?255?>
         label<?24? ?655? !KOVA!>
-        ink<?0? ?0? ?0?>
-        label<?1190? ?655? !KOVA OS v0.3!>
+        n-?0?
+        keep<n{?6?>
+            grant<load>
+            if<st}?0?>
+                a-n\?130?-?100?
+                ink<?150? ?150? ?150?>
+                if<top.n>
+                    ink<?10? ?36? ?106?>
+                end
+                shape<a ?652? ?126? ?24? ?0? ?255?>
+                ink<?255? ?255? ?255?>
+                a-a-?6?
+                w-n
+                q-?655?
+                grant<title>
+            end
+            n-n-?1?
+        stop
         if<menu}?0?>
             shape<?2? ?558? ?204? ?90? ?0? ?255?>
             ink<?192? ?192? ?192?>
@@ -228,43 +1040,32 @@ keep<alive.?1?>
                 b-hov\?28?-?562?
                 shape<?4? b ?200? ?28? ?0? ?255?>
             end
-            if<menu.?2?>
-                ink<?0? ?0? ?0?>
-                shape<?206? ?558? ?174? ?62? ?0? ?255?>
-                ink<?192? ?192? ?192?>
-                shape<?208? ?560? ?170? ?58? ?0? ?255?>
-                ink<?10? ?36? ?106?>
-                if<hov}.?3? anb hov{?5?>
-                    b-hov+?3?\?28?-?562?
-                    shape<?208? b ?170? ?28? ?0? ?255?>
-                end
-            end
-            ink<?0? ?0? ?0?>
-            if<hov.?0?>
-                ink<?255? ?255? ?255?>
-            end
+            grant<hl ?0?>
             label<?12? ?567? !Applications!>
-            ink<?0? ?0? ?0?>
-            if<hov.?1?>
-                ink<?255? ?255? ?255?>
-            end
+            grant<hl ?1?>
             label<?12? ?595? !Change color!>
-            ink<?0? ?0? ?0?>
-            if<hov.?2?>
-                ink<?255? ?255? ?255?>
-            end
+            grant<hl ?2?>
             label<?12? ?623? !Exit to shell!>
             if<menu.?2?>
-                ink<?0? ?0? ?0?>
-                if<hov.?3?>
-                    ink<?255? ?255? ?255?>
+                ink<?192? ?192? ?192?>
+                shape<?208? ?476? ?170? ?172? ?0? ?255?>
+                if<hov}.?3? anb hov{?9?>
+                    q-hov+?3?\?28?-?478?
+                    ink<?10? ?36? ?106?>
+                    shape<?208? q ?170? ?28? ?0? ?255?>
                 end
-                label<?216? ?567? !Notepad!>
-                ink<?0? ?0? ?0?>
-                if<hov.?4?>
-                    ink<?255? ?255? ?255?>
-                end
-                label<?216? ?595? !File Explorer!>
+                grant<hl ?3?>
+                label<?216? ?483? !Files!>
+                grant<hl ?4?>
+                label<?216? ?511? !Notepad!>
+                grant<hl ?5?>
+                label<?216? ?539? !Code Editor!>
+                grant<hl ?6?>
+                label<?216? ?567? !Snake!>
+                grant<hl ?7?>
+                label<?216? ?595? !Calculator!>
+                grant<hl ?8?>
+                label<?216? ?623? !Hello!>
             end
         end
         flip>
@@ -272,10 +1073,7 @@ keep<alive.?1?>
     else
         cursor>
     end
-    k-key>
-    if<k.?113?>
-        alive-?0?
-    end
 stop
+grant<save>
 mouseoff>
 gfxoff>

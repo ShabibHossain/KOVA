@@ -9,7 +9,7 @@ forever>
     end
     if<cmd.!help!>
         show<!commands: help clear add apps exit!>
-        show<!apps: edit snake desktop calc hello!>
+        show<!apps: desktop files notepad edit snake calc hello!>
         ok-?1?
     end
     if<cmd.!clear!>
@@ -34,20 +34,33 @@ forever>
         apps>
         ok-?1?
     end
+    go-?99?
     if<cmd.!desktop!>
+        go-?0?
+    end
+    if<cmd.!files!>
+        go-?1?
+    end
+    if<cmd.!notepad!>
+        go-?2?
+    end
+    if<cmd.!edit!>
+        go-?3?
+    end
+    if<cmd.!snake!>
+        go-?4?
+    end
+    if<cmd.!calc!>
+        go-?5?
+    end
+    if<cmd.!hello!>
+        go-?6?
+    end
+    if<go{?99?>
         ok-?1?
-        again-?1?
-        keep<again.?1?>
-            poke<?1504? ?0?>
-            r-run<cmd>
-            again-?0?
-            v-peek<?1504?>
-            if<v}?0?>
-                e-!edit!
-                r-run<e>
-                again-?1?
-            end
-        stop
+        poke<?1504? go>
+        d-!desktop!
+        r-run<d>
     end
     if<ok.?0?>
         ok-run<cmd>

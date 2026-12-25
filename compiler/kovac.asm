@@ -1241,12 +1241,12 @@ done:
     say "h: hlt",10,"jmp h",10,10
     say "loaddir: mov si, ddap",10,"mov ah, 0x42",10,"mov dl, [0x5f0]",10,"int 0x13",10,"ret",10
     say "ddap: db 16, 0",10,"dw 1, 0x600, 0",10,"dq 65",10
-    say "adap: db 16, 0",10,"dw 16, 0x2000, 0",10,"dq 66",10
+    say "adap: db 16, 0",10,"dw 32, 0x2000, 0",10,"dq 66",10
     say "runapp: push si",10,"call loaddir",10,"pop si",10,"jc .no",10,"mov bx, 0x600",10,"xor cx, cx",10
     say ".e: cmp byte [bx], 0",10,"je .no",10,"push si",10,"mov di, bx",10
     say ".c: mov al, [si]",10,"cmp al, [di]",10,"jne .n",10,"test al, al",10,"jz .f",10,"inc si",10,"inc di",10,"jmp .c",10
     say ".n: pop si",10,"add bx, 16",10,"inc cx",10,"cmp cx, 32",10,"jb .e",10,".no: xor ax, ax",10,"ret",10
-    say ".f: pop si",10,"shl cx, 4",10,"add cx, 66",10,"mov [adap+8], cx",10,"mov si, adap",10,"mov ah, 0x42",10,"mov dl, [0x5f0]",10,"int 0x13",10,"jc .no",10
+    say ".f: pop si",10,"shl cx, 5",10,"add cx, 66",10,"mov [adap+8], cx",10,"mov si, adap",10,"mov ah, 0x42",10,"mov dl, [0x5f0]",10,"int 0x13",10,"jc .no",10
     say "cmp word [0x2000], 'KV'",10,"jne .no",10,"cmp word [0x2002], 'EX'",10,"jne .no",10,"call 0x2004",10
     say "xor ax, ax",10,"mov ds, ax",10,"mov es, ax",10,"cld",10,"mov ax, 1",10,"ret",10
     say "listapps: call loaddir",10,"jc .d",10,"mov bx, 0x600",10
@@ -1291,7 +1291,7 @@ finish:
     say "%include 'compiler/gfx.inc'",10
     cmp byte [appmode], 0
     je .os
-    say "times 8192-($-$$) db 0",10
+    say "times 16384-($-$$) db 0",10
     jmp .exit
 .os:
     say "times 512+64*512-($-$$) db 0",10
