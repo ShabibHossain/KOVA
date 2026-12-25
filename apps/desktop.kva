@@ -1159,6 +1159,10 @@ keep<alive.?1?>
                 sy-my
                 bx-mx
                 by-my
+                e0-mx
+                e1-mx
+                f0-my
+                f1-my
                 drag-?3?
             end
             dirty-?1?
