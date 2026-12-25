@@ -323,7 +323,54 @@ glabel: pop si
         call gtext
         jmp si
 
-gtext:  call unreal             ; si = text at gx gy in col1; leaves si after the 0
+gtext:  call unreal             ; BIBI OS pixel font, drawn 2x
+        cld
+        mov cx, [gx]
+.ch:    lodsb
+        test al, al
+        jz .done
+        movzx bx, al
+        sub bx, 32
+        cmp bx, 95
+        jae .ch
+        cmp cx, W-12
+        ja .ch
+        cmp word [gy], H-18
+        ja .ch
+        imul bx, bx, 10
+        add bx, bfont
+        movzx edi, word [gy]
+        imul edi, edi, W
+        movzx eax, cx
+        add edi, eax
+        shl edi, 2
+        add edi, BACK
+        movzx ax, byte [bx]
+        inc ax
+        shl ax, 1
+        add cx, ax
+        mov edx, [col1]
+        mov bp, 9
+.row:   inc bx
+        mov al, [bx]
+        mov ah, 5
+.bit:   shl al, 1
+        jnc .skip
+        mov [fs:edi], edx
+        mov [fs:edi+4], edx
+        mov [fs:edi+W*4], edx
+        mov [fs:edi+W*4+4], edx
+.skip:  add edi, 8
+        dec ah
+        jnz .bit
+        add edi, W*8-40
+        dec bp
+        jnz .row
+        jmp .ch
+.done:  ret
+%include 'compiler/font.inc'
+
+gbios:  call unreal             ; si = text at gx gy in col1; leaves si after the 0
         cld
         mov cx, [gx]
 .ch:    lodsb
@@ -445,7 +492,7 @@ fdap:   db 16, 0
 glyph:  mov al, [gch]
         mov [one], al
         mov si, one
-        jmp gtext
+        jmp gbios
 scankey: mov ah, 1
         int 0x16
         jz .n

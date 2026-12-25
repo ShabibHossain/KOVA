@@ -1,246 +1,274 @@
-/ desktop.kvex - animated 32-bit desktop
+/ desktop.kvex - styled after BIBI OS
 / remember: - adds, + subtracts, \ multiplies, * divides
-/ ink<r g b> sets the colour, ink2<r g b> makes a gradient down to it
-/ shape<x y width height corner_radius opacity>
 gfx>
 mouse>
-wx-?360?
-wy-?120?
-win-?1?
-op-?0?
-mh-?0?
-hv-?0?
-drag-?0?
+alive-?1?
 down-?0?
 menu-?0?
-alive-?1?
-pop-?99?
-pmh-?0?
-phv-?0?
-pwx-?0?
-pwy-?0?
-pwin-?0?
-pmenu-?0?
+win-?0?
+drag-?0?
+wx-?500?
+wy-?140?
+sel-?9?
+since-?99?
+desk-?0?
+hov-?9?
+dirty-?1?
 keep<alive.?1?>
     mx-mousex>
     my-mousey>
     mb-mouseb>
+    if<since{?99?>
+        since-since-?1?
+    end
+    h-?9?
+    if<menu}?0? anb mx{?204? anb my}.?562? anb my{?646?>
+        h-my+?562?*?28?
+    end
+    if<menu.?2? anb mx}.?208? anb mx{?378? anb my}.?562? anb my{?618?>
+        h-my+?562?*?28?-?3?
+    end
+    if<h,hov>
+        hov-h
+        dirty-?1?
+    end
     if<mb.?0?>
         down-?0?
         drag-?0?
     end
     if<mb.?1? anb down.?0?>
         down-?1?
-        hit-?0?
-        if<menu.?1? anb mx{?260? anb my}.?470? anb my{?630?>
-            hit-?1?
-            if<my{?550?>
-                win-?1?
-            end
-            if<my}.?570?>
-                alive-?0?
-            end
-        end
-        was-menu
-        menu-?0?
-        if<hit.?0? anb my}.?636?>
-            hit-?1?
-            if<mx{?130? anb was.?0?>
-                menu-?1?
-            end
-            if<mx}.?140? anb mx{?340?>
-                if<win.?1?>
-                    win-?0?
-                else
+        dirty-?1?
+        done-?0?
+        if<menu}?0?>
+            done-?1?
+            if<h.?0?>
+                menu-?2?
+            else
+                if<h.?1?>
+                    desk-desk-?1?
+                    if<desk}?5?>
+                        desk-?0?
+                    end
+                end
+                if<h.?2?>
+                    alive-?0?
+                end
+                if<h.?3?>
+                    poke<?1504? ?1?>
+                    alive-?0?
+                end
+                if<h.?4?>
                     win-?1?
                 end
+                menu-?0?
             end
         end
-        r-wx-?600?
-        s-wy-?40?
-        if<hit.?0? anb win.?1? anb mx}.wx anb mx{r anb my}.wy anb my{s>
-            c-wx-?556?
-            n-wx-?522?
-            if<mx}.c>
-                win-?2?
-            else
-                if<mx}.n>
+        if<done.?0? anb mx{?92? anb my}.?650?>
+            menu-?1?
+            done-?1?
+        end
+        r-wx-?360?
+        s-wy-?240?
+        if<done.?0? anb win.?1? anb mx}.wx anb mx{r anb my}.wy anb my{s>
+            done-?1?
+            c-wx-?334?
+            t-wy-?28?
+            if<my{t>
+                if<mx}.c>
                     win-?0?
                 else
                     drag-?1?
                     ox-mx+wx
                     oy-my+wy
                 end
+            else
+                t-wy-?40?
+                if<my}.t>
+                    row-my+t*?22?
+                    if<row{?4?>
+                        if<row.sel anb since{?24?>
+                            f-row-?1?
+                            poke<?1504? f>
+                            alive-?0?
+                        end
+                        sel-row
+                        since-?0?
+                    end
+                end
+            end
+        end
+        if<done.?0? anb mx{?110? anb my{?90?>
+            poke<?1504? ?1?>
+            alive-?0?
+        end
+        if<done.?0? anb mx{?110? anb my}.?100? anb my{?190?>
+            win-?1?
+        end
+    end
+    if<drag.?1? anb mx}.ox anb my}.oy>
+        nx-mx+ox
+        ny-my+oy
+        if<nx{?1000? anb ny{?400?>
+            if<nx,wx ro ny,wy>
+                wx-nx
+                wy-ny
+                dirty-?1?
             end
         end
     end
-    if<drag.?1?>
-        wx-?0?
-        wy-?0?
-        if<mx}ox>
-            wx-mx+ox
-        end
-        if<my}oy>
-            wy-my+oy
-        end
-        if<wx}?740?>
-            wx-?740?
-        end
-        if<wy}?250?>
-            wy-?250?
-        end
-    end
 
-    / ---- animation ----
-    if<win.?1?>
-        if<op{?16?>
-            op-op-?1?
-        end
-    else
-        if<op}?0?>
-            op-op+?1?
-        end
-    end
-    if<menu.?1?>
-        if<mh{?160?>
-            step-?160?+mh*?4?-?1?
-            mh-mh-step
-        end
-    else
-        if<mh}?0?>
-            step-mh*?3?-?1?
-            mh-mh+step
-        end
-    end
-    if<mx{?130? anb my}.?636?>
-        if<hv{?6?>
-            hv-hv-?1?
-        end
-    else
-        if<hv}?0?>
-            hv-hv+?1?
-        end
-    end
-
-    / only redraw when something on screen changed
-    dirty-?0?
-    if<op,pop>
-        dirty-?1?
-    end
-    pop-op
-    if<mh,pmh>
-        dirty-?1?
-    end
-    pmh-mh
-    if<hv,phv>
-        dirty-?1?
-    end
-    phv-hv
-    if<wx,pwx>
-        dirty-?1?
-    end
-    pwx-wx
-    if<wy,pwy>
-        dirty-?1?
-    end
-    pwy-wy
-    if<win,pwin>
-        dirty-?1?
-    end
-    pwin-win
-    if<menu,pmenu>
-        dirty-?1?
-    end
-    pmenu-menu
     if<dirty.?1?>
-        / ---- wallpaper ----
-        ink<?36? ?18? ?72?>
-        ink2<?12? ?110? ?130?>
-        shape<?0? ?0? ?1360? ?680? ?0? ?255?>
-        ink<?255? ?120? ?170?>
-        shape<?930? ?60? ?300? ?300? ?150? ?60?>
-        ink<?90? ?180? ?255?>
-        shape<?80? ?340? ?240? ?240? ?120? ?55?>
-
-        / ---- window: fades and slides in ----
-        if<op}?0?>
-            a-op\?15?-?15?
-            u-?16?+op\?6?
-            vy-wy-u
-            ink<?0? ?0? ?0?>
-            sx-wx+?6?
-            sy-vy-?10?
-            shape<sx sy ?612? ?372? ?20? ?40?>
-            sx-wx-?6?
-            sy-vy-?10?
-            shape<sx sy ?600? ?368? ?16? ?50?>
-            ink<?244? ?246? ?252?>
-            shape<wx vy ?600? ?360? ?14? a>
-            if<op}?10?>
-                ink<?70? ?60? ?150?>
-                ink2<?40? ?130? ?180?>
-                u-vy-?6?
-                tx-wx-?8?
-                shape<tx u ?584? ?34? ?10? ?255?>
-                ink<?255? ?255? ?255?>
-                tx-wx-?22?
-                u-vy-?15?
-                label<tx u !Welcome to KOVA OS!>
-                ink<?255? ?95? ?87?>
-                tx-wx-?562?
-                u-vy-?11?
-                shape<tx u ?24? ?24? ?12? ?255?>
-                ink<?255? ?189? ?46?>
-                tx-wx-?528?
-                shape<tx u ?24? ?24? ?12? ?255?>
-                ink<?40? ?40? ?60?>
-                tx-wx-?32?
-                u-vy-?76?
-                label<tx u !This desktop is written in Kova.!>
-                u-vy-?110?
-                label<tx u !32-bit colour, gradients, soft shadows.!>
-                u-vy-?144?
-                label<tx u !Drag the title bar to move me.!>
-                u-vy-?178?
-                label<tx u !Yellow hides, red closes, Menu reopens.!>
-                u-vy-?212?
-                label<tx u !Press q to go back to the shell.!>
-            end
+        cr-?43?
+        cg-?108?
+        cb-?176?
+        if<desk.?1?>
+            cr-?30?
+            cg-?123?
+            cb-?74?
         end
-
-        / ---- glass panel ----
-        ink<?10? ?10? ?22?>
-        shape<?0? ?636? ?1360? ?44? ?0? ?170?>
-        ink<?120? ?90? ?240?>
-        ink2<?60? ?170? ?220?>
-        bx-?10?+hv
-        by-?642?+hv
-        bw-hv\?2?-?110?
-        bh-hv\?2?-?32?
-        shape<bx by bw bh ?12? ?255?>
+        if<desk.?2?>
+            cr-?122?
+            cg-?46?
+            cb-?142?
+        end
+        if<desk.?3?>
+            cr-?176?
+            cg-?74?
+            cb-?43?
+        end
+        if<desk.?4?>
+            cr-?45?
+            cg-?45?
+            cb-?45?
+        end
+        if<desk.?5?>
+            cr-?0?
+            cg-?128?
+            cb-?128?
+        end
+        ink<cr cg cb>
+        shape<?0? ?0? ?1360? ?648? ?0? ?255?>
+        / logo: circle in a circle with KA
         ink<?255? ?255? ?255?>
-        label<?48? ?650? !Menu!>
-        if<win{?2?>
-            shape<?140? ?642? ?200? ?32? ?10? ?50?>
-            label<?156? ?650? !Welcome!>
-            if<win.?1?>
-                shape<?200? ?676? ?80? ?3? ?1? ?220?>
-            end
-        end
-
-        / ---- menu slides up ----
-        if<mh}?0?>
-            u-?630?+mh
-            ink<?20? ?18? ?40?>
-            shape<?8? u ?260? mh ?14? ?220?>
+        shape<?590? ?230? ?180? ?180? ?90? ?255?>
+        ink<cr cg cb>
+        shape<?600? ?240? ?160? ?160? ?80? ?255?>
+        ink<?255? ?255? ?255?>
+        shape<?618? ?258? ?124? ?124? ?62? ?255?>
+        ink<cr cg cb>
+        shape<?626? ?266? ?108? ?108? ?54? ?255?>
+        ink<?255? ?255? ?255?>
+        label<?668? ?312? !KA!>
+        / icons
+        shape<?38? ?16? ?36? ?44? ?0? ?255?>
+        label<?18? ?68? !Notepad!>
+        ink<?240? ?196? ?80?>
+        shape<?30? ?112? ?24? ?10? ?2? ?255?>
+        shape<?30? ?118? ?52? ?36? ?2? ?255?>
+        ink<?255? ?255? ?255?>
+        label<?32? ?166? !Files!>
+        if<win.?1?>
+            a-wx-?6?
+            b-wy-?6?
+            ink<?17? ?17? ?17?>
+            shape<a b ?360? ?240? ?0? ?255?>
+            ink<?192? ?192? ?192?>
+            shape<wx wy ?360? ?240? ?0? ?255?>
+            ink<?10? ?36? ?106?>
+            shape<wx wy ?360? ?28? ?0? ?255?>
+            ink<?192? ?32? ?32?>
+            a-wx-?334?
+            b-wy-?4?
+            shape<a b ?22? ?20? ?0? ?255?>
             ink<?255? ?255? ?255?>
-            if<mh}?140?>
-                label<?28? ?500? !Welcome window!>
-                label<?28? ?590? !Exit to shell!>
+            a-wx-?340?
+            b-wy-?5?
+            label<a b !X!>
+            a-wx-?8?
+            label<a b !File Explorer!>
+            b-wy-?36?
+            shape<a b ?344? ?196? ?0? ?255?>
+            if<sel{?4?>
+                ink<?184? ?214? ?242?>
+                b-sel\?22?-wy-?40?
+                shape<a b ?344? ?22? ?0? ?255?>
+            end
+            ink<?0? ?0? ?0?>
+            a-wx-?14?
+            b-wy-?42?
+            label<a b !notes.txt!>
+            b-b-?22?
+            label<a b !todo.txt!>
+            b-b-?22?
+            label<a b !main.kva!>
+            b-b-?22?
+            label<a b !game.kva!>
+        end
+        / taskbar
+        ink<?192? ?192? ?192?>
+        shape<?0? ?648? ?1360? ?32? ?0? ?255?>
+        ink<?255? ?255? ?255?>
+        shape<?0? ?648? ?1360? ?2? ?0? ?255?>
+        ink<?64? ?64? ?64?>
+        if<menu}?0?>
+            ink<?10? ?36? ?106?>
+        end
+        shape<?4? ?652? ?88? ?24? ?0? ?255?>
+        ink<?255? ?255? ?255?>
+        label<?24? ?655? !KOVA!>
+        ink<?0? ?0? ?0?>
+        label<?1190? ?655? !KOVA OS v0.3!>
+        if<menu}?0?>
+            shape<?2? ?558? ?204? ?90? ?0? ?255?>
+            ink<?192? ?192? ?192?>
+            shape<?4? ?560? ?200? ?88? ?0? ?255?>
+            ink<?10? ?36? ?106?>
+            if<hov{?3?>
+                b-hov\?28?-?562?
+                shape<?4? b ?200? ?28? ?0? ?255?>
+            end
+            if<menu.?2?>
+                ink<?0? ?0? ?0?>
+                shape<?206? ?558? ?174? ?62? ?0? ?255?>
+                ink<?192? ?192? ?192?>
+                shape<?208? ?560? ?170? ?58? ?0? ?255?>
+                ink<?10? ?36? ?106?>
+                if<hov}.?3? anb hov{?5?>
+                    b-hov+?3?\?28?-?562?
+                    shape<?208? b ?170? ?28? ?0? ?255?>
+                end
+            end
+            ink<?0? ?0? ?0?>
+            if<hov.?0?>
+                ink<?255? ?255? ?255?>
+            end
+            label<?12? ?567? !Applications!>
+            ink<?0? ?0? ?0?>
+            if<hov.?1?>
+                ink<?255? ?255? ?255?>
+            end
+            label<?12? ?595? !Change color!>
+            ink<?0? ?0? ?0?>
+            if<hov.?2?>
+                ink<?255? ?255? ?255?>
+            end
+            label<?12? ?623? !Exit to shell!>
+            if<menu.?2?>
+                ink<?0? ?0? ?0?>
+                if<hov.?3?>
+                    ink<?255? ?255? ?255?>
+                end
+                label<?216? ?567? !Notepad!>
+                ink<?0? ?0? ?0?>
+                if<hov.?4?>
+                    ink<?255? ?255? ?255?>
+                end
+                label<?216? ?595? !File Explorer!>
             end
         end
-
         flip>
+        dirty-?0?
     else
         cursor>
     end

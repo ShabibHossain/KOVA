@@ -34,6 +34,21 @@ forever>
         apps>
         ok-?1?
     end
+    if<cmd.!desktop!>
+        ok-?1?
+        again-?1?
+        keep<again.?1?>
+            poke<?1504? ?0?>
+            r-run<cmd>
+            again-?0?
+            v-peek<?1504?>
+            if<v}?0?>
+                e-!edit!
+                r-run<e>
+                again-?1?
+            end
+        stop
+    end
     if<ok.?0?>
         ok-run<cmd>
     end
