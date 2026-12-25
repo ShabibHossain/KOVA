@@ -11,12 +11,16 @@ a{color:#88c0d0}
 #screen_container>div{white-space:pre;font:14px monospace;line-height:20px!important}
 #screen_container>div *{line-height:20px!important}
 canvas{display:none}
+#screen_container:fullscreen{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;max-width:none;border:0;padding:0;overflow:hidden;cursor:none}
+#screen_container:fullscreen canvas{width:100vw!important;height:100vh!important;object-fit:contain}
+#screen_container:fullscreen>div{font-size:2.2vh!important;line-height:3vh!important}
+#screen_container:fullscreen>div *{line-height:3vh!important}
 </style>
 </head>
 <body>
 <h1>KOVA OS</h1>
 <p>An OS shell written in Kova, a language with its compiler written in x86-64 assembly.</p>
-<p>Click the screen, then type <b>help</b> and press Enter.</p>
+<p>Click the screen to go fullscreen, then type <b>desktop</b> and press Enter. Hold <b>Esc</b> to get out.</p>
 <div id="screen_container"><div></div><canvas></canvas></div>
 <p><a href="https://github.com/ShabibHossain/KOVA">Source code</a> · runs on the <a href="https://github.com/copy/v86">v86</a> emulator</p>
 <script src="v86/libv86.js"></script>
@@ -28,6 +32,19 @@ new V86({
   hda: { url: "os.bin" },
   screen_container: document.getElementById("screen_container"),
   autostart: true
+});
+const stage = document.getElementById("screen_container");
+stage.addEventListener("click", () => {
+  if (!document.fullscreenElement && stage.requestFullscreen) {
+    stage.requestFullscreen().then(() => {
+      // Lets a short Esc press reach KOVA instead of leaving fullscreen.
+      if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {});
+    }).catch(() => {});
+  }
+  if (!document.pointerLockElement && stage.requestPointerLock) {
+    const r = stage.requestPointerLock();
+    if (r) r.catch(() => {});
+  }
 });
 </script>
 </body>

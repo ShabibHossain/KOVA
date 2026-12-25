@@ -922,7 +922,7 @@ keep<alive.?1?>
             t-q-?8?
             u-q-?78?
             hi-?0?
-            if<e1}.?24? anb e0{.?100? anb f1}.t anb f0{.u>
+            if<e1}.?0? anb e0{.?121? anb f1}.t anb f0{.u>
                 hi-?1?
             end
             o-ic-?1400?
@@ -1127,7 +1127,7 @@ keep<alive.?1?>
             q-ic\?90?
             ry-my+q
             hi-?0?
-            if<mx}.?24? anb mx{.?100? anb ry}.?8? anb ry{.?78? anb my{?540?>
+            if<mx}.?0? anb mx{.?121? anb ry}.?6? anb ry{.?84? anb my{?540?>
                 hi-?1?
             end
             if<hi.?1?>
@@ -1323,9 +1323,9 @@ keep<alive.?1?>
             if<v.?1?>
                 t-q+?6?
                 ink<?184? ?214? ?242?>
-                shape<?22? t ?76? ?70? ?4? ?110?>
+                shape<?0? t ?121? ?78? ?4? ?110?>
                 ink<?255? ?255? ?255?>
-                grant<frame ?22? t ?76? ?70?>
+                grant<frame ?0? t ?121? ?78?>
             end
             ink<?192? ?192? ?192?>
             shape<?36? q ?44? ?44? ?4? ?255?>
@@ -1335,7 +1335,24 @@ keep<alive.?1?>
             q-q-?48?
             ink<?255? ?255? ?255?>
             w-ic
-            a-?14?
+            if<ic.?0?>
+                a-?37?
+            end
+            if<ic.?1?>
+                a-?18?
+            end
+            if<ic.?2?>
+                a-?1?
+            end
+            if<ic.?3?>
+                a-?30?
+            end
+            if<ic.?4?>
+                a-?9?
+            end
+            if<ic.?5?>
+                a-?37?
+            end
             grant<title>
             ic-ic-?1?
         stop
