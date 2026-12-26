@@ -20,4 +20,18 @@ img += bytes(max(0, 1 << 20 - 0) - len(img))
 if os.path.exists(out):        # keep the user's saved files
     old = open(out, "rb").read()
     img[1024 * 512 :] = old[1024 * 512 :]
+# file system: 16-byte names in sector 1056, file k is the 4 sectors from 1024 + 4k
+DIR = 1056 * 512
+if not any(img[DIR : DIR + 128]):
+    if os.path.exists(out):    # one-time move of a disk made before there was a directory
+        found = ["notes.txt", "todo.txt", "main.kva", "game.kva"]
+        data = None
+    else:                      # a new disk starts with whatever is in files/
+        found = sorted(os.listdir("files"))[:8]
+        data = [open("files/" + f, "rb").read()[:2047] for f in found]
+    for k, f in enumerate(found):
+        img[DIR + 16 * k : DIR + 16 * k + len(f[:14])] = f[:14].encode()
+        if data:
+            at = (1024 + 4 * k) * 512
+            img[at : at + len(data[k])] = data[k]
 open(out, "wb").write(img)

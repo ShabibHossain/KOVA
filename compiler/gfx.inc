@@ -496,7 +496,11 @@ fread:  mov ah, 0x42
 fwrite: mov ax, 0x4300
 fio:    push ax
         mov ax, [gx]
-        shl ax, 2
+        mov word [fdap+2], 4
+        cmp ax, 8
+        jb .full
+        mov word [fdap+2], 1          ; slot 8 is the file directory
+.full:  shl ax, 2
         add ax, 1024
         mov [fdap+8], ax
         mov ax, [gy]

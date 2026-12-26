@@ -120,6 +120,11 @@ curc-?0?
 str-?0?
 cm-?0?
 nl-?0?
+kv-?0?
+pv-?0?
+rn-?0?
+rl-?0?
+fr-?0?
 forge<title>
     if<w.?0?>
         label<a q !Files!>
@@ -214,6 +219,48 @@ seal
 forge<save>
     fwrite<npf ?2048?>
     fwrite<cdf ?4352?>
+seal
+forge<name fk fx fy>
+    o-fk\?16?-?7680?
+    v-peek<o>
+    keep<v,?0?>
+        glyph<fx fy v>
+        fx-fx-?8?
+        o-o-?1?
+        v-peek<o>
+    stop
+seal
+forge<kind fk>
+    kv-?1?
+    pv-?0?
+    o-fk\?16?-?7680?
+    v-peek<o>
+    keep<v,?0?>
+        if<v.?107? anb pv.?46?>
+            kv-?2?
+        end
+        pv-v
+        o-o-?1?
+        v-peek<o>
+    stop
+seal
+forge<dirsave>
+    fwrite<?8? ?7680?>
+    rn-?0?
+seal
+forge<openfile fk>
+    grant<save>
+    grant<kind fk>
+    if<kv.?1?>
+        npf-fk
+        npp-?0?
+        fread<npf ?2048?>
+    else
+        cdf-fk
+        cdp-?0?
+        fread<cdf ?4352?>
+    end
+    grant<open kv>
 seal
 forge<digits>
     d-?10000?
@@ -661,34 +708,39 @@ forge<draw>
     ink<?0? ?0? ?0?>
     a-wx-?16?
     if<n.?0?>
-        if<sel{?4?>
-            ink<?184? ?214? ?242?>
-            q-sel\?22?-wy-?40?
-            shape<a q ?150? ?22? ?0? ?255?>
+        j-?0?
+        keep<j{?8?>
+            q-j\?22?-wy-?42?
+            if<j.sel>
+                ink<?184? ?214? ?242?>
+                if<rn.?1?>
+                    ink<?255? ?220? ?120?>
+                end
+                u-q+?2?
+                shape<a u ?150? ?20? ?0? ?255?>
+            end
             ink<?0? ?0? ?0?>
-        end
-        q-wy-?42?
-        label<a q !notes.txt!>
-        q-q-?22?
-        label<a q !todo.txt!>
-        q-q-?22?
-        label<a q !main.kva!>
-        q-q-?22?
-        label<a q !game.kva!>
+            grant<name j a q>
+            j-j-?1?
+        stop
+        q-wy-?228?
+        label<a q !New   Rename   Delete!>
     end
     if<n.?1? ro n.?2?>
         q-wy-?40?
         u-wx-?128?
-        if<n.?1?>
-            label<a q !notes.txt!>
-            label<u q !todo.txt!>
-            b-?2048?
-            p-npp
-        else
-            label<a q !main.kva!>
-            label<u q !game.kva!>
+        b-?2048?
+        p-npp
+        j-npf
+        if<n.?2?>
             b-?4352?
             p-cdp
+            j-cdf
+        end
+        u-wx-?16?
+        grant<name j u q>
+        if<j.?9?>
+            label<u q !no file - open Files!>
         end
         grant<text>
     end
@@ -815,8 +867,27 @@ keep<n{?6?>
     poke<o ?0?>
     n-n-?1?
 stop
-npf-?0?
-cdf-?2?
+npf-?9?
+cdf-?9?
+rn-?0?
+fread<?8? ?7680?>
+i-?0?
+keep<i{?8?>
+    j-?7?+i
+    o-j\?16?-?7680?
+    v-peek<o>
+    if<v,?0?>
+        grant<kind j>
+        if<kv.?1?>
+            npf-j
+        else
+            cdf-j
+        end
+    end
+    i-i-?1?
+stop
+poke<?2048? ?0?>
+poke<?4352? ?0?>
 npp-?0?
 cdp-?0?
 acc-?0?
@@ -1021,47 +1092,73 @@ keep<alive.?1?>
                     drag-?2?
                 else
                     f-t-?12?
-                    if<n.?0? anb my}.f>
-                        row-my+f*?22?
-                        if<row{?4?>
+                    t-wy-?42?
+                        if<n.?0? anb my}.t>
+                        if<rn.?1?>
+                            grant<dirsave>
+                        end
+                        row-my+t*?22?
+                        o-row\?16?-?7680?
+                        v-peek<o>
+                        if<row{?8? anb v,?0?>
                             if<row.sel anb since{?30?>
-                                if<row{?2?>
-                                    grant<save>
-                                    npf-row
-                                    npp-?0?
-                                    fread<npf ?2048?>
-                                    grant<open ?1?>
-                                else
-                                    grant<save>
-                                    cdf-row
-                                    cdp-?0?
-                                    fread<cdf ?4352?>
-                                    grant<open ?2?>
-                                end
+                                grant<openfile row>
                             end
                             sel-row
                             since-?0?
                         end
-                    end
-                    if<n.?1? anb my{t>
-                        grant<save>
-                        npf-?0?
-                        t-wx-?120?
-                        if<mx}.t>
-                            npf-?1?
+                        t-wy-?224?
+                        if<my}.t anb row}.?8?>
+                            t-wx-?64?
+                            if<mx{t>
+                                j-?0?
+                                row-?9?
+                                keep<j{?8?>
+                                    o-j\?16?-?7680?
+                                    v-peek<o>
+                                    if<v.?0? anb row.?9?>
+                                        row-j
+                                    end
+                                    j-j-?1?
+                                stop
+                                if<row{?8?>
+                                    grant<save>
+                                    o-row\?16?-?7680?
+                                    poke<o ?110?>
+                                    o-o-?1?
+                                    poke<o ?0?>
+                                    poke<?2048? ?0?>
+                                    fwrite<row ?2048?>
+                                    npf-row
+                                    sel-row
+                                    grant<dirsave>
+                                    rn-?1?
+                                    fr-?1?
+                                end
+                            else
+                                t-wx-?160?
+                                o-sel\?16?-?7680?
+                                v-peek<o>
+                                if<sel{?8? anb v,?0?>
+                                    if<mx{t>
+                                        rn-?1?
+                                        fr-?1?
+                                    else
+                                        poke<o ?0?>
+                                        grant<dirsave>
+                                        if<npf.sel>
+                                            npf-?9?
+                                            poke<?2048? ?0?>
+                                        end
+                                        if<cdf.sel>
+                                            cdf-?9?
+                                            poke<?4352? ?0?>
+                                        end
+                                        sel-?9?
+                                    end
+                                end
+                            end
                         end
-                        npp-?0?
-                        fread<npf ?2048?>
-                    end
-                    if<n.?2? anb my{t>
-                        grant<save>
-                        cdf-?2?
-                        t-wx-?120?
-                        if<mx}.t>
-                            cdf-?3?
-                        end
-                        cdp-?0?
-                        fread<cdf ?4352?>
                     end
                     t-wy-?80?
                     u-wx-?12?
@@ -1227,6 +1324,36 @@ keep<alive.?1?>
         end
         if<c.?19?>
             grant<save>
+        end
+        if<rn.?1? anb top.?0?>
+            o-sel\?16?-?7680?
+            rl-?0?
+            v-peek<o>
+            keep<v,?0?>
+                rl-rl-?1?
+                o-o-?1?
+                v-peek<o>
+            stop
+            if<c}.?33? anb c{?127?>
+                if<fr.?1?>
+                    o-o+rl
+                    rl-?0?
+                    fr-?0?
+                end
+                if<rl{?14?>
+                    poke<o c>
+                    o-o-?1?
+                    poke<o ?0?>
+                end
+            end
+            if<c.?8? anb rl}?1?>
+                o-o+?1?
+                poke<o ?0?>
+                fr-?0?
+            end
+            if<c.?13?>
+                grant<dirsave>
+            end
         end
         if<top.?1?>
             b-?2048?

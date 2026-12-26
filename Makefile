@@ -29,7 +29,8 @@ run: build/os.img
 
 # update the browser demo image
 web: build/os.img
-	head -c 524288 build/os.img > docs/os.bin   # never publish saved files
+	rm -f build/web.img && python3 tools/mkdisk.py build/web.img build/os.bin $(APPS)
+	head -c 541184 build/web.img > docs/os.bin   # never publish saved files
 	truncate -s 1M docs/os.bin
 
 clean:
