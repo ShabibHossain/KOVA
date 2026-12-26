@@ -1,3 +1,10 @@
+dc-?0?
+scl-?0?
+npt-?0?
+cdt-?0?
+cl-?0?
+rows-?0?
+lim-?0?
 w-?0?
 k-?0?
 go-?0?
@@ -254,10 +261,12 @@ forge<openfile fk>
     if<kv.?1?>
         npf-fk
         npp-?0?
+        npt-?0?
         fread<npf ?2048?>
     else
         cdf-fk
         cdp-?0?
+        cdt-?0?
         fread<cdf ?4352?>
     end
     grant<open kv>
@@ -482,7 +491,44 @@ forge<text>
     cno-?1?
     str-?0?
     cm-?0?
+    cl-?0?
     i-?0?
+    keep<i{p>
+        o-b-i
+        v-peek<o>
+        if<v.?10?>
+            cl-cl-?1?
+        end
+        i-i-?1?
+    stop
+    rows-wh+?99?*?18?
+    scl-npt
+    if<n.?2?>
+        scl-cdt
+    end
+    if<cl{scl>
+        scl-cl
+    end
+    lim-scl-rows
+    if<cl}.lim>
+        scl-cl+rows-?1?
+    end
+    if<n.?1?>
+        npt-scl
+    else
+        cdt-scl
+    end
+    lno-scl-?1?
+    i-?0?
+    j-?0?
+    keep<j{scl>
+        o-b-i
+        v-peek<o>
+        if<v.?10?>
+            j-j-?1?
+        end
+        i-i-?1?
+    stop
     nl-?1?
     keep<i{.ln anb y{myy>
         if<nl.?1?>
@@ -725,6 +771,11 @@ forge<draw>
         stop
         q-wy-?228?
         label<a q !New   Rename   Delete!>
+        if<dc.sel anb sel{?8?>
+            q-q-?22?
+            ink<?200? ?30? ?30?>
+            label<a q !Click Delete again!>
+        end
     end
     if<n.?1? ro n.?2?>
         q-wy-?40?
@@ -907,6 +958,7 @@ down-?0?
 menu-?0?
 drag-?0?
 sel-?9?
+dc-?9?
 desk-?0?
 hov-?9?
 since-?99?
@@ -1105,12 +1157,14 @@ keep<alive.?1?>
                                 grant<openfile row>
                             end
                             sel-row
+                            dc-?9?
                             since-?0?
                         end
                         t-wy-?224?
                         if<my}.t anb row}.?8?>
                             t-wx-?64?
                             if<mx{t>
+                                dc-?9?
                                 j-?0?
                                 row-?9?
                                 keep<j{?8?>
@@ -1144,17 +1198,22 @@ keep<alive.?1?>
                                         rn-?1?
                                         fr-?1?
                                     else
-                                        poke<o ?0?>
-                                        grant<dirsave>
-                                        if<npf.sel>
-                                            npf-?9?
-                                            poke<?2048? ?0?>
+                                        if<dc.sel>
+                                            poke<o ?0?>
+                                            grant<dirsave>
+                                            if<npf.sel>
+                                                npf-?9?
+                                                poke<?2048? ?0?>
+                                            end
+                                            if<cdf.sel>
+                                                cdf-?9?
+                                                poke<?4352? ?0?>
+                                            end
+                                            sel-?9?
+                                            dc-?9?
+                                        else
+                                            dc-sel
                                         end
-                                        if<cdf.sel>
-                                            cdf-?9?
-                                            poke<?4352? ?0?>
-                                        end
-                                        sel-?9?
                                     end
                                 end
                             end
