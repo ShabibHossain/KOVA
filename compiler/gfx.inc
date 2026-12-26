@@ -9,7 +9,7 @@ gfxon:  mov ax, 0x4F01          ; mode info to 0:0x1000 (for the framebuffer add
         mov es, bx
         mov di, 0x1000
         int 0x10
-        mov eax, [0x1028]
+        mov eax, [es:0x1028]
         mov [lfb], eax
         mov ax, 0x4F02
         mov bx, 0x4105
@@ -68,6 +68,11 @@ vbe:    mov dx, 0x1CE
 
 unreal: push eax                ; give es and fs a 4 GB limit, base 0
         push bx
+        xor eax, eax            ; the table's real address depends on our segment
+        mov ax, cs
+        shl eax, 4
+        add eax, gdt
+        mov [gdtr+2], eax
         cli
         lgdt [gdtr]
         mov eax, cr0
@@ -100,7 +105,7 @@ flip:   pushad
         a32 fs rep movsd
         call drawcur
 framewait:
-.w:     mov ax, [0x46c]         ; wait for the next frame tick
+.w:     mov ax, [ss:0x46c]         ; wait for the next frame tick
         cmp ax, [last]
         jne .go
         sti
@@ -435,15 +440,17 @@ mouseon:
         mov bh, 3
         int 0x15
         jc .r
-        xor ax, ax
-        mov es, ax
+        push cs
+        pop es
         mov bx, mousecb
         mov ax, 0xC207
         int 0x15
         mov ax, 0xC200
         mov bh, 1
         int 0x15
-.r:     ret
+.r:     xor ax, ax
+        mov es, ax
+        ret
 
 mouseoff:
         mov ax, 0xC200
@@ -507,7 +514,7 @@ fio:    push ax
         mov [fdap+4], ax
         pop ax
         mov si, fdap
-        mov dl, [0x5f0]
+        mov dl, [ss:0x5f0]
         int 0x13
         ret
 fdap:   db 16, 0

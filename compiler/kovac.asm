@@ -64,7 +64,7 @@ read:
 ready:
     cmp byte [appmode], 0
     je .boot
-    say "bits 16",10,"org 0x2000",10,"db 'KVEX'",10,"mov [appsp], sp",10
+    say "bits 16",10,"org 0",10,"db 'KVEX'",10,"mov ax, cs",10,"mov ds, ax",10,"mov [appsp], sp",10,"cld",10
     jmp .body
 .boot:
     say "bits 16",10,"org 0x7c00",10,"xor ax, ax",10,"mov ds, ax",10,"mov ss, ax",10,"mov sp, 0x7c00",10,"cld",10,"mov [0x5f0], dl",10
@@ -1299,26 +1299,26 @@ done:
 .checked:
     cmp byte [appmode], 0
     je .halt
-    say "h: mov sp, [appsp]",10,"ret",10,"appsp: dw 0",10
+    say "h: mov sp, [appsp]",10,"retf",10,"appsp: dw 0",10
     jmp .rt
 .halt:
     say "h: hlt",10,"jmp h",10,10
     say "loaddir: mov si, ddap",10,"mov ah, 0x42",10,"mov dl, [0x5f0]",10,"int 0x13",10,"ret",10
     say "ddap: db 16, 0",10,"dw 1, 0x600, 0",10,"dq 65",10
-    say "adap: db 16, 0",10,"dw 44, 0x2000, 0",10,"dq 66",10
+    say "adap: db 16, 0",10,"dw 120, 0, 0x2000",10,"dq 66",10
     say "runapp: push si",10,"call loaddir",10,"pop si",10,"jc .no",10,"mov bx, 0x600",10,"xor cx, cx",10
     say ".e: cmp byte [bx], 0",10,"je .no",10,"push si",10,"mov di, bx",10
     say ".c: mov al, [si]",10,"cmp al, [di]",10,"jne .n",10,"test al, al",10,"jz .f",10,"inc si",10,"inc di",10,"jmp .c",10
     say ".n: pop si",10,"add bx, 16",10,"inc cx",10,"cmp cx, 32",10,"jb .e",10,".no: xor ax, ax",10,"ret",10
-    say ".f: pop si",10,"shl cx, 6",10,"add cx, 66",10,"mov [adap+8], cx",10,"mov si, adap",10,"mov ah, 0x42",10,"mov dl, [0x5f0]",10,"int 0x13",10,"jc .no",10
-    say "cmp word [0x2000], 'KV'",10,"jne .no",10,"cmp word [0x2002], 'EX'",10,"jne .no",10,"call 0x2004",10
+    say ".f: pop si",10,"shl cx, 7",10,"add cx, 66",10,"mov [adap+8], cx",10,"mov si, adap",10,"mov ah, 0x42",10,"mov dl, [0x5f0]",10,"int 0x13",10,"jc .no",10
+    say "mov ax, 0x2000",10,"mov es, ax",10,"cmp word [es:0], 'KV'",10,"jne .no",10,"cmp word [es:2], 'EX'",10,"jne .no",10,"xor ax, ax",10,"mov es, ax",10,"call 0x2000:0x0004",10
     say "xor ax, ax",10,"mov ds, ax",10,"mov es, ax",10,"cld",10,"mov ax, 1",10,"ret",10
     say "listapps: call loaddir",10,"jc .d",10,"mov bx, 0x600",10
     say ".l: cmp byte [bx], 0",10,"je .d",10,"mov si, bx",10,"push bx",10,"call prints",10,"mov ax, 0x0e20",10,"xor bh, bh",10,"int 0x10",10,"pop bx",10,"add bx, 16",10,"cmp bx, 0x800",10,"jb .l",10,".d: jmp nl",10
 .rt:
     say "getkey: mov ah, 1",10,"int 0x16",10,"jz .n",10,"xor ah, ah",10,"int 0x16",10,"xor ah, ah",10,"ret",10,".n: xor ax, ax",10,"ret",10
-    say "nap: mov bx, ax",10,"test bx, bx",10,"jz .d",10,".s: mov cx, [0x46c]",10,".w: sti",10,"hlt",10,"cmp cx, [0x46c]",10,"je .w",10,"dec bx",10,"jnz .s",10,".d: ret",10
-    say "rand: test bx, bx",10,"jnz .ok",10,"xor ax, ax",10,"ret",10,".ok: imul ax, [seed], 25173",10,"add ax, 13849",10,"mov [seed], ax",10,"xor ax, [0x46c]",10,"ror ax, 7",10,"xor dx, dx",10,"div bx",10,"mov ax, dx",10,"ret",10,"seed: dw 1",10
+    say "nap: mov bx, ax",10,"test bx, bx",10,"jz .d",10,".s: mov cx, [ss:0x46c]",10,".w: sti",10,"hlt",10,"cmp cx, [ss:0x46c]",10,"je .w",10,"dec bx",10,"jnz .s",10,".d: ret",10
+    say "rand: test bx, bx",10,"jnz .ok",10,"xor ax, ax",10,"ret",10,".ok: imul ax, [seed], 25173",10,"add ax, 13849",10,"mov [seed], ax",10,"xor ax, [ss:0x46c]",10,"ror ax, 7",10,"xor dx, dx",10,"div bx",10,"mov ax, dx",10,"ret",10,"seed: dw 1",10
     say "cnd: db 0",10
     say "divzero: call print",10,"db 'divide by 0', 0",10,"jmp h",10
     say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
@@ -1330,8 +1330,8 @@ done:
     say ".s: test ah, ah",10,"jnz .l",10,"push di",10,"test dl, dl",10,"ret",10
     say "atoi: xor ax, ax",10,"mov bx, 10",10,".l: movzx cx, byte [si]",10,"sub cl, '0'",10,"cmp cl, 9",10,"ja .d",10
     say "mul bx",10,"add ax, cx",10,"inc si",10,"jmp .l",10,".d: ret",10
-    say "setstr: xor ax, ax",10,"mov es, ax",10,"pop si",10,".l: lodsb",10,"stosb",10,"test al, al",10,"jnz .l",10,"jmp si",10
-    say "readline: xor ax, ax",10,"mov es, ax",10,"mov cx, di",10
+    say "setstr: mov ax, ds",10,"mov es, ax",10,"pop si",10,".l: lodsb",10,"stosb",10,"test al, al",10,"jnz .l",10,"jmp si",10
+    say "readline: mov ax, ds",10,"mov es, ax",10,"mov cx, di",10
     say ".k: xor ah, ah",10,"int 0x16",10,"cmp al, 13",10,"je .d",10,"cmp al, 8",10,"je .b",10,"cmp al, 32",10,"jb .k",10
     say "mov bx, di",10,"sub bx, cx",10,"cmp bx, 62",10,"jae .k",10,"stosb",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .k",10
     say ".b: cmp di, cx",10,"je .k",10,"dec di",10,"mov ax, 0x0e08",10,"xor bh, bh",10,"int 0x10",10,"mov ax, 0x0e20",10,"int 0x10",10,"mov ax, 0x0e08",10,"int 0x10",10,"jmp .k",10
@@ -1355,7 +1355,7 @@ finish:
     say "%include 'compiler/gfx.inc'",10
     cmp byte [appmode], 0
     je .os
-    say "times 22528-($-$$) db 0",10
+    say "times 61440-($-$$) db 0",10
     jmp .exit
 .os:
     say "times 512+64*512-($-$$) db 0",10
