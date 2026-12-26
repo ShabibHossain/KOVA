@@ -1,71 +1,9 @@
-/ KOVA OS shell
-wipe>
-show<!KOVA OS shell - type help!>
+/ KOVA OS: boot straight into the desktop
+e-!desktop!
 forever>
-    cmd-imput<!kova> !>
-    ok-?0?
-    if<cmd.!!>
-        ok-?1?
-    end
-    if<cmd.!help!>
-        show<!commands: help clear add apps exit!>
-        show<!apps: desktop files notepad edit snake calc hello!>
-        ok-?1?
-    end
-    if<cmd.!clear!>
-        wipe>
-        ok-?1?
-    end
-    if<cmd.!add!>
-        first-imput<!first number: !>
-        second-imput<!second number: !>
-        a-num<first>
-        b-num<second>
-        sum-a-b
-        show<!sum: ! ~ sum>
-        ok-?1?
-    end
-    if<cmd.!exit!>
-        off>
-        show<!cannot power off here!>
-        ok-?1?
-    end
-    if<cmd.!apps!>
-        apps>
-        ok-?1?
-    end
-    go-?99?
-    if<cmd.!desktop!>
-        go-?0?
-    end
-    if<cmd.!files!>
-        go-?1?
-    end
-    if<cmd.!notepad!>
-        go-?2?
-    end
-    if<cmd.!edit!>
-        go-?3?
-    end
-    if<cmd.!snake!>
-        go-?4?
-    end
-    if<cmd.!calc!>
-        go-?5?
-    end
-    if<cmd.!hello!>
-        go-?6?
-    end
-    if<go{?99?>
-        ok-?1?
-        poke<?1504? go>
-        d-!desktop!
-        r-run<d>
-    end
-    if<ok.?0?>
-        ok-run<cmd>
-    end
-    if<ok.?0?>
-        show<!unknown command: ! ~ cmd>
+    r-run<e>
+    if<r.?0?>
+        show<!cannot load the desktop!>
+        nap<?60?>
     end
 stop

@@ -557,3 +557,4 @@ my dw H/2
 mb dw 0
 font dd 0
 lfb dd 0
+%include 'compiler/run.inc'

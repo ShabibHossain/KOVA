@@ -227,6 +227,20 @@ line:
     say "call fwrite",10
     jmp endline
 .e1:
+    cmp dword [rbx], "exec"
+    jne .e1b
+    cmp byte [rbx+4], '<'
+    jne .e1b
+    add rbx, 5
+    garg "gx"
+    garg "gy"
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "call exec",10
+    jmp endline
+.e1b:
     cmp dword [rbx], "glyp"
     jne .e2
     cmp byte [rbx+5], '<'

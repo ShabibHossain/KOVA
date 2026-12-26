@@ -14,7 +14,7 @@ build/os.bin: build/kovac $(SRC) FORCE
 	./build/kovac < $(SRC) > build/os.asm
 	nasm -f bin build/os.asm -o $@
 
-build/%.kvex: apps/%.kva build/kovac compiler/gfx.inc
+build/%.kvex: apps/%.kva build/kovac compiler/gfx.inc compiler/run.inc
 	./build/kovac --app < $< > build/$*.asm
 	nasm -f bin build/$*.asm -o $@
 
