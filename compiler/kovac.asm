@@ -540,6 +540,7 @@ store:
     jae bad
     mov [vptr+r14*8], r8
     mov [vlen+r14*8], r9
+    mov rax, r14            ; find returned -1: use the new slot
     inc r14
 chk:
     cmp byte [vtype+rax], 0

@@ -38,3 +38,6 @@ clean:
 
 FORCE:
 .PHONY: all run web clean FORCE
+
+test: build/kovac
+	python3 tests/run.py
