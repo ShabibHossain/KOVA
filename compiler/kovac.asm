@@ -30,6 +30,16 @@ appmode resb 1          ; 1 = build a .kvex app (--app)
 depth  resq 1           ; open blocks
 nlabel resq 1
 bstack resq 64          ; label id per open block
+pcount resq 1           ; parameters / arguments being counted
+nfn    resq 1           ; defined functions
+fptr   resq 256
+flen   resq 256
+fargs  resq 256
+ncall  resq 1           ; calls, checked once everything is read
+cptr   resq 2048
+clen   resq 2048
+cargs  resq 2048
+cline  resq 2048
 bkind  resb 64          ; 0 if, 1 else, 2 spin, 3 keep, 4 forever, 5 forge, 6 burn
 
 section .text
@@ -710,12 +720,25 @@ do_forge:               ; forge<name> ... seal
     jz bad
     mov r8, rsi
     mov r9, rcx
+    call findfn
+    cmp rax, -1
+    jne bad                 ; defined twice
+    mov rax, [nfn]
+    cmp rax, 256
+    jae bad
+    mov [fptr+rax*8], r8
+    mov [flen+rax*8], r9
+    mov qword [pcount], 0
     say "jmp q_"
     call topid
     say 10,"fn_"
     call name
     say ":",10,"pop dx",10
     call params
+    mov rax, [nfn]
+    mov rcx, [pcount]
+    mov [fargs+rax*8], rcx
+    inc qword [nfn]
     say "push dx",10
     jmp endline
 
@@ -759,6 +782,7 @@ params:
     jz bad
     push rsi
     push rcx
+    inc qword [pcount]
     call params
     pop r9
     pop r8
@@ -789,6 +813,7 @@ callfn:
     jz bad
     push rsi
     push rcx
+    mov qword [pcount], 0
 .arg:
     call skipsp
     cmp byte [rbx], '>'
@@ -796,11 +821,21 @@ callfn:
     say "mov ax, "
     call term
     say 10,"push ax",10
+    inc qword [pcount]
     jmp .arg
 .go:
     inc rbx
     pop r9
     pop r8
+    mov rax, [ncall]
+    cmp rax, 2048
+    jae bad
+    mov [cptr+rax*8], r8
+    mov [clen+rax*8], r9
+    mov rcx, [pcount]
+    mov [cargs+rax*8], rcx
+    mov [cline+rax*8], r13
+    inc qword [ncall]
     say "call fn_"
     call name
     say 10
@@ -1014,6 +1049,18 @@ do_ash:
     call topid
     say ":",10
     dec qword [depth]
+    mov r15, [depth]
+.outer:
+    test r15, r15
+    jz .noouter
+    dec r15
+    cmp byte [bkind+r15], 6
+    jne .outer
+    say "mov ax, [c_"
+    mov rax, [bstack+r15*8]
+    call number
+    say "]",10,"inc ax",10,"mov [v_ember], ax",10
+.noouter:
     add rbx, 3
     jmp endline
 
@@ -1234,6 +1281,22 @@ indent:
 done:
     cmp qword [depth], 0
     jne noend
+    xor r15, r15
+.calls:
+    cmp r15, [ncall]
+    jae .checked
+    mov r8, [cptr+r15*8]
+    mov r9, [clen+r15*8]
+    mov r13, [cline+r15*8]
+    call findfn
+    cmp rax, -1
+    je bad                  ; no such function
+    mov rcx, [cargs+r15*8]
+    cmp rcx, [fargs+rax*8]
+    jne bad                 ; wrong number of inputs
+    inc r15
+    jmp .calls
+.checked:
     cmp byte [appmode], 0
     je .halt
     say "h: mov sp, [appsp]",10,"ret",10,"appsp: dw 0",10
@@ -1255,7 +1318,7 @@ done:
 .rt:
     say "getkey: mov ah, 1",10,"int 0x16",10,"jz .n",10,"xor ah, ah",10,"int 0x16",10,"xor ah, ah",10,"ret",10,".n: xor ax, ax",10,"ret",10
     say "nap: mov bx, ax",10,"test bx, bx",10,"jz .d",10,".s: mov cx, [0x46c]",10,".w: sti",10,"hlt",10,"cmp cx, [0x46c]",10,"je .w",10,"dec bx",10,"jnz .s",10,".d: ret",10
-    say "rand: imul ax, [seed], 25173",10,"add ax, 13849",10,"mov [seed], ax",10,"xor ax, [0x46c]",10,"ror ax, 7",10,"xor dx, dx",10,"div bx",10,"mov ax, dx",10,"ret",10,"seed: dw 1",10
+    say "rand: test bx, bx",10,"jnz .ok",10,"xor ax, ax",10,"ret",10,".ok: imul ax, [seed], 25173",10,"add ax, 13849",10,"mov [seed], ax",10,"xor ax, [0x46c]",10,"ror ax, 7",10,"xor dx, dx",10,"div bx",10,"mov ax, dx",10,"ret",10,"seed: dw 1",10
     say "cnd: db 0",10
     say "divzero: call print",10,"db 'divide by 0', 0",10,"jmp h",10
     say "print: pop si",10,".c: lodsb",10,"test al, al",10,"jz .e",10,"mov ah, 0x0e",10,"xor bh, bh",10,"int 0x10",10,"jmp .c",10,".e: jmp si",10
@@ -1375,6 +1438,26 @@ find:
     jne .next
     mov rsi, r8
     mov rdi, [vptr+rax*8]
+    mov rcx, r9
+    repe cmpsb
+    je .yes
+.next:
+    inc rax
+    jmp .l
+.no:
+    mov rax, -1
+.yes:
+    ret
+
+; look up function r8/r9 -> rax = index or -1
+findfn:
+    xor eax, eax
+.l: cmp rax, [nfn]
+    jae .no
+    cmp [flen+rax*8], r9
+    jne .next
+    mov rsi, r8
+    mov rdi, [fptr+rax*8]
     mov rcx, r9
     repe cmpsb
     je .yes

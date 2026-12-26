@@ -31,7 +31,7 @@ def boot(name):
     rows = [d[i*80:(i+1)*80].decode("cp437").rstrip() for i in range(25)]
     return "\n".join(x for x in rows if x and not x.startswith(("SeaBIOS", "iPXE", "Booting"))) + "\n"
 
-for name in ["hello", "math", "if", "args", "burn", "loops"]:
+for name in ["hello", "math", "if", "args", "burn", "loops", "fixes"]:
     out, path = boot(name), f"tests/{name}.out"
     if "--update" in sys.argv:
         open(path, "w").write(out)
@@ -40,7 +40,8 @@ for name in ["hello", "math", "if", "args", "burn", "loops"]:
         check(os.path.exists(path) and open(path).read() == out, "boot " + name)
 
 bad = ["shwo<!oops!>", "show<!unclosed", "show<nope>", "x-y-?1?", "x-?1?-", "x-?65536?",
-       "x-!a!\nx-?1?", "x-?1?\nx-!a!", "else", "end", "if<?1?.?1?>", "x-!" + "a"*64 + "!"]
+       "x-!a!\nx-?1?", "x-?1?\nx-!a!", "else", "end", "if<?1?.?1?>", "grant<nothing>", "forge<f a>\nseal\ngrant<f>", "forge<f>\nseal\ngrant<f ?1?>",
+       "forge<f>\nseal\nforge<f>\nseal", "x-!" + "a"*64 + "!"]
 for src in bad:
     check(compile_((src + "\n").encode()).returncode != 0, "rejects " + repr(src[:30]))
 
