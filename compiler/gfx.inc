@@ -465,7 +465,7 @@ mousecb:                        ; called by the BIOS on every movement
         push bx
         mov bl, [bp+12]
         mov al, bl
-        and ax, 1
+        and ax, 3              ; left and right buttons
         mov [cs:mb], ax
         mov al, [bp+10]
         mov ah, 0

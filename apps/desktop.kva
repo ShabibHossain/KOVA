@@ -76,6 +76,22 @@ down-?0?
 menu-?0?
 drag-?0?
 blur-?0?
+sr-?0?
+ssec-?0?
+sfr-?0?
+snow-?0?
+sold-?0?
+sd-?0?
+d1-?0?
+d2-?0?
+mnw-?0?
+mnh-?0?
+cmx-?0?
+cmy-?0?
+k1-?0?
+k2-?0?
+kbx-?0?
+swx-?0?
 sel-?0?
 desk-?0?
 hov-?0?
@@ -163,7 +179,7 @@ forge<title>
         label<a q !Calculator!>
     end
     if<w.?5?>
-        label<a q !Hello!>
+        label<a q !Stopwatch!>
     end
     if<w.?6?>
         label<a q !Terminal!>
@@ -727,6 +743,49 @@ forge<step>
         end
     end
 seal
+forge<two val gx gy>
+    d1-val*?10?
+    d2-d1\?10?
+    d2-val+d2
+    d1-d1-?48?
+    d2-d2-?48?
+    glyph<gx gy d1>
+    gx-gx-?8?
+    glyph<gx gy d2>
+seal
+forge<seg val gx gy>
+    k1-gx-?18?
+    k2-gy-?19?
+    if<val,?1? anb val,?4?>
+        shape<gx gy ?24? ?6? ?0? ?255?>
+    end
+    if<val,?5? anb val,?6?>
+        shape<k1 gy ?6? ?25? ?0? ?255?>
+    end
+    if<val,?2?>
+        shape<k1 k2 ?6? ?25? ?0? ?255?>
+    end
+    if<val.?0? ro val.?2? ro val.?6? ro val.?8?>
+        shape<gx k2 ?6? ?25? ?0? ?255?>
+    end
+    if<val,?1? anb val,?2? anb val,?3? anb val,?7?>
+        shape<gx gy ?6? ?25? ?0? ?255?>
+    end
+    if<val,?0? anb val,?1? anb val,?7?>
+        shape<gx k2 ?24? ?6? ?0? ?255?>
+    end
+    if<val,?1? anb val,?4? anb val,?7?>
+        k2-k2-?19?
+        shape<gx k2 ?24? ?6? ?0? ?255?>
+    end
+seal
+forge<pair d2 gx gy>
+    d1-d2*?10?
+    d2-d2\?10?
+    grant<seg d1 gx gy>
+    gx-gx-?30?
+    grant<seg d2 gx gy>
+seal
 forge<draw>
     a-wx-?6?
     q-wy-?6?
@@ -813,7 +872,7 @@ forge<draw>
         end
         grant<text>
         if<n.?2?>
-            u-wx-?285?
+            u-wx-ww+?115?
             q-wy-?36?
             ink<?40? ?140? ?80?>
             shape<u q ?100? ?24? ?4? ?255?>
@@ -916,8 +975,48 @@ forge<draw>
         label<u q !/!>
     end
     if<n.?5?>
-        q-wy-?50?
-        label<a q !Hello from KOVA OS!>
+        swx-ww+?198?*?2?-wx
+        gy-wy-?48?
+        ink<?10? ?36? ?106?>
+        val-ssec*?60?
+        gx-swx
+        grant<pair val gx gy>
+        val-ssec*?60?
+        val-val\?60?
+        val-ssec+val
+        gx-swx-?72?
+        grant<pair val gx gy>
+        val-sfr\?5?*?3?
+        gx-swx-?144?
+        grant<pair val gx gy>
+        a-swx-?60?
+        q-wy-?58?
+        shape<a q ?6? ?6? ?0? ?255?>
+        q-q-?18?
+        shape<a q ?6? ?6? ?0? ?255?>
+        a-swx-?132?
+        q-wy-?86?
+        shape<a q ?6? ?6? ?0? ?255?>
+        kbx-ww+?224?*?2?-wx
+        q-wy-?112?
+        ink<?40? ?140? ?80?>
+        if<sr.?1?>
+            ink<?192? ?32? ?32?>
+        end
+        shape<kbx q ?104? ?28? ?4? ?255?>
+        ink<?100? ?100? ?100?>
+        a-kbx-?120?
+        shape<a q ?104? ?28? ?4? ?255?>
+        ink<?255? ?255? ?255?>
+        a-kbx-?32?
+        q-q-?6?
+        if<sr.?1?>
+            label<a q !Stop!>
+        else
+            label<a q !Start!>
+        end
+        a-kbx-?152?
+        label<a q !Reset!>
     end
     if<n.?6?>
         a-wx-?8?
@@ -1117,6 +1216,10 @@ forge<command>
         if<hh.?44399?>
             off>
         end
+        if<hh.?8763?>
+            tm-?0?
+            outta>
+        end
         if<hh.?47755?>
             grant<findarg>
             tm-?4?
@@ -1225,6 +1328,22 @@ down-?0?
 menu-?0?
 drag-?0?
 blur-?0?
+sr-?0?
+ssec-?0?
+sfr-?0?
+snow-?0?
+sold-?0?
+sd-?0?
+d1-?0?
+d2-?0?
+mnw-?0?
+mnh-?0?
+cmx-?0?
+cmy-?0?
+k1-?0?
+k2-?0?
+kbx-?0?
+swx-?0?
 sel-?9?
 dc-?9?
 desk-?0?
@@ -1272,11 +1391,18 @@ keep<alive.?1?>
         top-?9?
     end
     h-?9?
-    if<menu}?0? anb mx{?204? anb my}.?562? anb my{?646?>
+    if<menu}?0? anb menu{?3? anb mx{?204? anb my}.?562? anb my{?646?>
         h-my+?562?*?28?
     end
     if<menu.?2? anb mx}.?208? anb mx{?378? anb my}.?450? anb my{?646?>
         h-my+?450?*?28?-?3?
+    end
+    if<menu.?3?>
+        r-cmx-?204?
+        t-cmy-?140?
+        if<mx}.cmx anb mx{r anb my}.cmy anb my{t>
+            h-my+cmy*?28?-?20?
+        end
     end
     if<h,hov>
         hov-h
@@ -1331,10 +1457,60 @@ keep<alive.?1?>
             ic-ic-?1?
         stop
     end
+    if<mb.?2? anb down.?0?>
+        down-?1?
+        dirty-?1?
+        menu-?0?
+        if<hit.?9? anb my{?648?>
+            menu-?3?
+            cmx-mx
+            cmy-my
+            if<cmx}?1150?>
+                cmx-?1150?
+            end
+            if<cmy}?500?>
+                cmy-?500?
+            end
+        end
+    end
     if<mb.?1? anb down.?0?>
         down-?1?
         dirty-?1?
         done-?0?
+        if<menu.?3?>
+            done-?1?
+            menu-?0?
+            if<h.?20?>
+                menu-?2?
+            end
+            if<h.?21?>
+                grant<save>
+                fread<?8? ?7680?>
+                grant<clearsel>
+                sel-?9?
+            end
+            if<h.?22?>
+                desk-desk-?1?
+                if<desk}?5?>
+                    desk-?0?
+                end
+            end
+            if<h.?23? ro h.?24?>
+                val-?2?
+                if<h.?24?>
+                    val-?0?
+                end
+                m-?0?
+                keep<m{?7?>
+                    n-m
+                    grant<load>
+                    if<st}?0?>
+                        grant<setst m val>
+                    end
+                    m-m-?1?
+                stop
+            end
+        end
         if<menu}?0?>
             done-?1?
             if<h.?0?>
@@ -1422,9 +1598,27 @@ keep<alive.?1?>
                 else
                     f-t-?12?
                     t-wy-?42?
+                    if<n.?5?>
+                        kbx-ww+?224?*?2?-wx
+                        f-wy-?112?
+                        q2-wy-?140?
+                        if<my}.f anb my{q2>
+                            f-kbx-?104?
+                            if<mx}.kbx anb mx{f>
+                                sr-?1?+sr
+                            end
+                            f-kbx-?120?
+                            q2-kbx-?224?
+                            if<mx}.f anb mx{q2>
+                                sr-?0?
+                                ssec-?0?
+                                sfr-?0?
+                            end
+                        end
+                    end
                     if<n.?2?>
-                        q2-wx-?285?
-                        u-wx-?385?
+                        q2-wx-ww+?115?
+                        u-wx-ww+?15?
                         f-wy-?62?
                         if<mx}.q2 anb mx{u anb my{f>
                             req-?1?
@@ -1631,19 +1825,34 @@ keep<alive.?1?>
             end
         else
             o-o-?2?
-            a-?30?
-            q-?20?
+            mnw-?30?
+            mnh-?20?
+            if<n.?0?>
+                mnh-?34?
+            end
+            if<n.?1? ro n.?2?>
+                mnw-?42?
+                mnh-?22?
+            end
+            if<n.?3?>
+                mnh-?24?
+            end
+            if<n.?4?>
+                mnh-?30?
+            end
+            a-mnw
+            q-mnh
             if<mx}wx>
                 a-mx+wx-?8?*?8?
             end
             if<my}wy>
                 q-my+wy-?8?*?8?
             end
-            if<a{?30?>
-                a-?30?
+            if<a{mnw>
+                a-mnw
             end
-            if<q{?20?>
-                q-?20?
+            if<q{mnh>
+                q-mnh
             end
         end
         v-peek<o>
@@ -1666,6 +1875,16 @@ keep<alive.?1?>
         c-k+t
         if<c.?18? anb top.?2?>
             req-?1?
+        end
+        if<top.?5?>
+            if<c.?32?>
+                sr-?1?+sr
+            end
+            if<c.?114?>
+                sr-?0?
+                ssec-?0?
+                sfr-?0?
+            end
         end
         if<top.?6?>
             grant<termkey>
@@ -1732,6 +1951,20 @@ keep<alive.?1?>
                 grant<reset>
             end
         end
+    end
+    snow-peek<?1132?>
+    sd-snow+sold
+    if<snow{sold>
+        sd-snow-?256?+sold
+    end
+    sold-snow
+    if<sr.?1? anb sd}?0?>
+        sfr-sfr-sd
+        keep<sfr}?59?>
+            sfr-sfr+?60?
+            ssec-ssec-?1?
+        stop
+        dirty-?1?
     end
     if<top.?3? anb dead.?0?>
         tick-tick-?1?
@@ -1836,7 +2069,7 @@ keep<alive.?1?>
                 a-?9?
             end
             if<ic.?5?>
-                a-?37?
+                a-?22?
             end
             if<ic.?6?>
                 a-?13?
@@ -1887,7 +2120,35 @@ keep<alive.?1?>
             grant<title>
             kk-kk-?1?
         stop
-        if<menu}?0?>
+        if<menu.?3?>
+            a-cmx+?2?
+            q-cmy+?2?
+            shape<a q ?208? ?144? ?0? ?255?>
+            ink<?192? ?192? ?192?>
+            shape<cmx cmy ?204? ?140? ?0? ?255?>
+            ink<?10? ?36? ?106?>
+            if<hov}.?20? anb hov{?25?>
+                q-hov+?20?\?28?-cmy
+                shape<cmx q ?204? ?28? ?0? ?255?>
+            end
+            a-cmx-?8?
+            q-cmy-?5?
+            grant<hl ?20?>
+            label<a q !Applications!>
+            q-q-?28?
+            grant<hl ?21?>
+            label<a q !Refresh!>
+            q-q-?28?
+            grant<hl ?22?>
+            label<a q !Change color!>
+            q-q-?28?
+            grant<hl ?23?>
+            label<a q !Minimize all!>
+            q-q-?28?
+            grant<hl ?24?>
+            label<a q !Close all!>
+        end
+        if<menu}?0? anb menu{?3?>
             shape<?2? ?558? ?204? ?90? ?0? ?255?>
             ink<?192? ?192? ?192?>
             shape<?4? ?560? ?200? ?88? ?0? ?255?>
@@ -1921,7 +2182,7 @@ keep<alive.?1?>
                 grant<hl ?7?>
                 label<?216? ?567? !Calculator!>
                 grant<hl ?8?>
-                label<?216? ?595? !Hello!>
+                label<?216? ?595? !Stopwatch!>
                 grant<hl ?9?>
                 label<?216? ?623? !Terminal!>
             end

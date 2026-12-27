@@ -189,6 +189,14 @@ line:
     say "mov dx, 0x604",10,"mov ax, 0x2000",10,"out dx, ax",10
     jmp endline
 .k12:
+    cmp dword [rbx], "outt"
+    jne .k13
+    cmp word [rbx+4], "a>"
+    jne .k13
+    add rbx, 6
+    say "mov dx, 0x3F8",10,"mov al, 6",10,"out dx, al",10
+    jmp endline
+.k13:
     cmp dword [rbx], "curs"
     jne .c1
     cmp word [rbx+4], "or"

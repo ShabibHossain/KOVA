@@ -25,7 +25,7 @@ build/os.img: build/os.bin $(APPS) tools/mkdisk.py
 	python3 tools/mkdisk.py $@ build/os.bin $(APPS)
 
 run: build/os.img
-	qemu-system-x86_64 -accel kvm -accel tcg -display gtk,show-menubar=off -drive format=raw,file=$<
+	python3 tools/run.py $<
 
 # update the browser demo image
 web: build/os.img
