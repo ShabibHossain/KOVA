@@ -75,6 +75,7 @@ alive-?0?
 down-?0?
 menu-?0?
 drag-?0?
+blur-?0?
 sel-?0?
 desk-?0?
 hov-?0?
@@ -230,6 +231,7 @@ forge<raise m>
         i-i-?1?
     stop
     poke<?1366? m>
+    blur-?0?
 seal
 forge<open m>
     n-m
@@ -1222,6 +1224,7 @@ alive-?1?
 down-?0?
 menu-?0?
 drag-?0?
+blur-?0?
 sel-?9?
 dc-?9?
 desk-?0?
@@ -1265,6 +1268,9 @@ keep<alive.?1?>
         end
         i-i-?1?
     stop
+    if<blur.?1?>
+        top-?9?
+    end
     h-?9?
     if<menu}?0? anb mx{?204? anb my}.?562? anb my{?646?>
         h-my+?562?*?28?
@@ -1375,6 +1381,7 @@ keep<alive.?1?>
         if<done.?0? anb hit{?9?>
             done-?1?
             grant<raise hit>
+            top-hit
             n-hit
             grant<load>
             r-wx-ww
@@ -1588,6 +1595,7 @@ keep<alive.?1?>
             else
                 if<sh.?0?>
                     grant<clearsel>
+                    blur-?1?
                 end
                 sx-mx
                 sy-my
@@ -1748,6 +1756,9 @@ keep<alive.?1?>
             end
             i-i-?1?
         stop
+        if<blur.?1?>
+            top-?9?
+        end
         cr-?43?
         cg-?108?
         cb-?176?
