@@ -1511,7 +1511,7 @@ keep<alive.?1?>
                 stop
             end
         end
-        if<menu}?0?>
+        if<menu}?0? anb done.?0?>
             done-?1?
             if<h.?0?>
                 menu-?2?
