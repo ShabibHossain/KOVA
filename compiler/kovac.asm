@@ -290,9 +290,44 @@ line:
     cmp dword [rbx], "doom"
     jne .g3b
     cmp byte [rbx+4], '>'
-    jne .g3b
+    jne .dr
     add rbx, 5
-    say "call doomboot",10
+    say "call doomload",10
+    jmp endline
+.dr:
+    cmp dword [rbx+4], "run<"
+    jne .dd
+    add rbx, 8
+    garg "gx"
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "call doomrun",10
+    jmp endline
+.dd:
+    cmp dword [rbx+4], "draw"
+    jne .di
+    cmp byte [rbx+8], '<'
+    jne .di
+    add rbx, 9
+    garg "gx"
+    garg "gy"
+    garg "gw"
+    garg "gh"
+    call skipsp
+    cmp byte [rbx], '>'
+    jne bad
+    inc rbx
+    say "call doomblit",10
+    jmp endline
+.di:
+    cmp dword [rbx+4], "idle"
+    jne bad
+    cmp byte [rbx+8], '>'
+    jne bad
+    add rbx, 9
+    say "call doomidle",10
     jmp endline
 .g3b:
     cmp dword [rbx], "flip"

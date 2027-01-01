@@ -10,7 +10,7 @@
 #include <sys/stat.h>
 
 void serial(char c);
-void reboot(void);
+void doom_quit(void);
 extern uint32_t wad_size;
 
 static int err;
@@ -218,4 +218,4 @@ int remove(const char *p) { Node *n = lookup(p); if (n && n != nodes) n->name[0]
 int rename(const char *a, const char *b) { Node *n = lookup(a); if (!n) return -1; remove(b); strncpy(n->name, b, 63); return 0; }
 int mkdir(const char *p, mode_t m) { (void)p; (void)m; return 0; }
 int system(const char *c) { (void)c; return -1; }
-void exit(int c) { (void)c; reboot(); for (;;); }
+void exit(int c) { (void)c; doom_quit(); for (;;); }

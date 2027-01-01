@@ -102,7 +102,18 @@ flip:   pushad
         mov esi, BACK
         mov edi, [lfb]
         mov ecx, W*H
+        cmp byte [ss:0x5f3], 0
+        jne .dim
         a32 fs rep movsd
+        jmp .shown
+.dim:   mov eax, [fs:esi]
+        call dimpx
+        mov [fs:edi], eax
+        add esi, 4
+        add edi, 4
+        dec ecx
+        jnz .dim
+.shown:
         call drawcur
 framewait:
 .w:     mov ax, [ss:0x46c]         ; wait for the next frame tick
@@ -132,6 +143,10 @@ cursor: pushad                  ; move the pointer without redrawing the screen
 .c:     shl edi, 2
         mov esi, [lfb]
 .p:     mov eax, [fs:BACK+edi]
+        cmp byte [ss:0x5f3], 0
+        je .np
+        call dimpx
+.np:
         mov [fs:esi+edi], eax
         add edi, 4
         dec cx
@@ -143,7 +158,9 @@ cursor: pushad                  ; move the pointer without redrawing the screen
         popad
         jmp framewait_entry
 
-drawcur: mov ax, [mx]           ; arrow sprite: 1 = black edge, 2 = white fill
+drawcur: cmp byte [grabbed], 0
+        jne .hide
+        mov ax, [mx]           ; arrow sprite: 1 = black edge, 2 = white fill
         mov [oldx], ax
         mov ax, [my]
         mov [oldy], ax
@@ -180,6 +197,8 @@ drawcur: mov ax, [mx]           ; arrow sprite: 1 = black edge, 2 = white fill
         cmp dx, 19
         jb .r
 .done:  ret
+.hide:  mov word [oldy], H
+        ret
 curtab:
         db 1,0,0,0,0,0,0,0,0,0,0,0
         db 1,1,0,0,0,0,0,0,0,0,0,0
@@ -435,6 +454,37 @@ gbios:  call unreal             ; si = text at gx gy in col1; leaves si after th
         jmp .ch
 .done:  ret
 
+dimpx:  push ebx                ; eax darkened by [0:0x5f3] quarters
+        push cx
+        mov ebx, eax
+        shr ebx, 2
+        and ebx, 0x3f3f3f
+        mov cl, [ss:0x5f3]
+.l:     sub eax, ebx
+        dec cl
+        jnz .l
+        pop cx
+        pop ebx
+        ret
+
+mscale: push ds                 ; ax = ax * speed/4, remainder kept in [cs:si]
+        push bx
+        xor bx, bx
+        mov ds, bx
+        mov bl, [0x5f4]
+        test bl, bl
+        jnz .s
+        mov bl, 4
+.s:     imul ax, bx
+        add ax, [cs:si]
+        mov bx, ax
+        and bx, 3
+        mov [cs:si], bx
+        sar ax, 2
+        pop bx
+        pop ds
+        ret
+
 mouseon:
         mov ax, 0xC205
         mov bh, 3
@@ -463,6 +513,7 @@ mousecb:                        ; called by the BIOS on every movement
         mov bp, sp
         push ax
         push bx
+        push si
         mov bl, [bp+12]
         mov al, bl
         and ax, 3              ; left and right buttons
@@ -472,7 +523,10 @@ mousecb:                        ; called by the BIOS on every movement
         test bl, 0x10
         jz .x
         mov ah, 0xFF
-.x:     add ax, [cs:mx]
+.x:     mov si, remx
+        call mscale
+        add [cs:mdx], ax
+        add ax, [cs:mx]
         jns .x1
         xor ax, ax
 .x1:    cmp ax, W-1
@@ -484,7 +538,9 @@ mousecb:                        ; called by the BIOS on every movement
         test bl, 0x20
         jz .y
         mov ah, 0xFF
-.y:     neg ax
+.y:     mov si, remy
+        call mscale
+        neg ax
         add ax, [cs:my]
         jns .y1
         xor ax, ax
@@ -492,6 +548,7 @@ mousecb:                        ; called by the BIOS on every movement
         jle .y2
         mov ax, H-1
 .y2:    mov [cs:my], ax
+        pop si
         pop bx
         pop ax
         pop bp
@@ -555,6 +612,10 @@ sg dd 0
 mx dw W/2
 my dw H/2
 mb dw 0
+mdx dw 0
+remx dw 0
+remy dw 0
+grabbed db 0
 font dd 0
 lfb dd 0
 %include 'compiler/run.inc'
