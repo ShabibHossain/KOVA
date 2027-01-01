@@ -8,7 +8,7 @@ shots = "screenshots"
 sock = os.path.join(tempfile.mkdtemp(), "mon")
 qemu = subprocess.Popen(
     ["qemu-system-x86_64", "-accel", "kvm", "-accel", "tcg",
-     "-display", "gtk,show-menubar=off",
+     "-display", "sdl",     # locks the mouse properly on Wayland; Ctrl+Alt+G frees it
      "-drive", "format=raw,file=" + img,
      "-serial", "stdio", "-monitor", "unix:%s,server,nowait" % sock],
     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)

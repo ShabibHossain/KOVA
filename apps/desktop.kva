@@ -23,6 +23,48 @@ k-?0?
 go-?0?
 f-?0?
 q2-?0?
+sng-?0?
+apl-?0?
+qa-?0?
+qb-?0?
+nq-?0?
+nd-?0?
+opp-?0?
+prv-?0?
+pts-?0?
+best-?0?
+spd-?0?
+tk2-?0?
+bsy-?0?
+si-?0?
+sg-?0?
+nc-?0?
+eat-?0?
+lm-?0?
+cz-?0?
+t2-?0?
+kx0-?0?
+ky0-?0?
+pad-?0?
+sz-?0?
+rad-?0?
+px1-?0?
+py1-?0?
+px2-?0?
+py2-?0?
+px3-?0?
+py3-?0?
+ex1-?0?
+ey1-?0?
+ex2-?0?
+ey2-?0?
+ew-?0?
+pw-?0?
+ck-?0?
+crw-?0?
+ccl-?0?
+cg2-?0?
+cb2-?0?
 / desktop.kvex - window manager and all apps
 / remember: - adds, + subtracts, \ multiplies, * divides
 / window i: 8 bytes at 1300 (x y w h in 8px steps, state 0 shut 1 open 2 min 3 max). z order at 1360
@@ -186,7 +228,7 @@ forge<title>
     end
 seal
 forge<hl k>
-    ink<?0? ?0? ?0?>
+    ink<?20? ?20? ?20?>
     if<hov.k>
         ink<?255? ?255? ?255?>
     end
@@ -665,81 +707,311 @@ forge<text>
         label<x q !kova forge!>
     end
 seal
+forge<segat si>
+    o-head-?256?+si
+    q-o*?256?
+    q-q\?256?
+    o-o+q-?6400?
+    sg-peek<o>
+seal
+/ a random square that the snake is not on
 forge<apple>
-    ap-ap\?37?-?11?
-    q-ap*?224?
-    q-q\?224?
-    ap-ap+q
+    apl-rand<?256?>
+    bsy-?1?
+    keep<bsy.?1?>
+        bsy-?0?
+        si-?0?
+        keep<si{len>
+            grant<segat si>
+            if<sg.apl>
+                bsy-?1?
+            end
+            si-si-?1?
+        stop
+        if<bsy.?1?>
+            apl-apl-?1?
+            if<apl}?255?>
+                apl-?0?
+            end
+        end
+    stop
 seal
 forge<reset>
-    head-?0?
+    head-?2?
     len-?3?
     dir-?1?
     cell-?100?
-    poke<?6400? cell>
-    dead-?0?
-    i-?0?
-    keep<i{?256?>
-        o-i-?6400?
-        poke<o cell>
-        i-i-?1?
-    stop
+    poke<?6400? ?98?>
+    poke<?6401? ?99?>
+    poke<?6402? ?100?>
+    sng-?0?
+    nq-?0?
+    pts-?0?
+    tk2-?0?
     grant<apple>
 seal
+/ queue up to two turns, never straight back into yourself
+forge<turn nd>
+    prv-dir
+    if<nq.?1?>
+        prv-qa
+    end
+    if<nq.?2?>
+        prv-qb
+    end
+    opp-prv-?2?
+    if<opp}?3?>
+        opp-opp+?4?
+    end
+    if<nd,prv anb nd,opp anb nq{?2?>
+        if<nq.?0?>
+            qa-nd
+        else
+            qb-nd
+        end
+        nq-nq-?1?
+    end
+seal
 forge<step>
+    if<nq}?0?>
+        dir-qa
+        qa-qb
+        nq-nq+?1?
+    end
     cx-cell*?16?
     cx-cx\?16?
     cx-cell+cx
+    dead-?0?
+    nc-cell
     if<dir.?0?>
         if<cell{?16?>
             dead-?1?
         else
-            cell-cell+?16?
+            nc-cell+?16?
         end
     end
     if<dir.?1?>
         if<cx.?15?>
             dead-?1?
+        else
+            nc-cell-?1?
         end
-        cell-cell-?1?
     end
     if<dir.?2?>
-        cell-cell-?16?
-        if<cell}?223?>
+        if<cell}?239?>
             dead-?1?
+        else
+            nc-cell-?16?
         end
     end
     if<dir.?3?>
         if<cx.?0?>
             dead-?1?
         else
-            cell-cell+?1?
+            nc-cell+?1?
         end
     end
-    i-?0?
-    keep<i{len>
-        o-head-?256?+i
-        q-o*?256?
-        q-q\?256?
-        o-o+q-?6400?
-        v-peek<o>
-        if<v.cell>
+    eat-?0?
+    lm-len+?1?
+    if<nc.apl>
+        eat-?1?
+        lm-len
+    end
+    si-?0?
+    keep<si{lm>
+        grant<segat si>
+        if<sg.nc>
             dead-?1?
         end
-        i-i-?1?
+        si-si-?1?
     stop
-    if<dead.?0?>
+    if<dead.?1?>
+        sng-?3?
+    else
         head-head-?1?
         if<head}?255?>
             head-?0?
         end
+        cell-nc
         o-head-?6400?
         poke<o cell>
-        if<cell.ap>
-            if<len{?200?>
-                len-len-?1?
+        if<eat.?1?>
+            pts-pts-?1?
+            if<pts}best>
+                best-pts
             end
-            grant<apple>
+            len-len-?1?
+            if<len}.?200?>
+                sng-?4?
+            else
+                grant<apple>
+            end
+        end
+    end
+seal
+/ centre of a segment's tile
+forge<segpos si>
+    grant<segat si>
+    px1-sg*?16?
+    py1-px1\?16?
+    px1-sg+py1\cz-kx0-pad
+    py1-sg*?16?\cz-ky0-pad
+seal
+forge<snake>
+    ink<?30? ?36? ?52?>
+    t2-wy-?28?
+    u-wh+?36?
+    a-wx-?3?
+    q-ww+?6?
+    u-u+?3?
+    shape<a t2 q u ?0? ?255?>
+    cz-ww+?16?*?16?
+    t2-wh+?76?*?16?
+    if<t2{cz>
+        cz-t2
+    end
+    kx0-cz\?16?
+    kx0-ww+kx0*?2?-wx
+    ky0-wy-?64?
+    ink<?255? ?255? ?255?>
+    a-wx-?16?
+    q-wy-?37?
+    label<a q !SCORE!>
+    gx-wx-?96?
+    gy-q
+    val-pts
+    grant<digits>
+    ink<?255? ?214? ?90?>
+    a-wx-ww+?120?
+    label<a q !BEST!>
+    gx-wx-ww+?50?
+    gy-q
+    val-best
+    grant<digits>
+    pw-cz\?16?
+    ink<?170? ?215? ?81?>
+    shape<kx0 ky0 pw pw ?0? ?255?>
+    ink<?160? ?206? ?72?>
+    ck-?0?
+    keep<ck{?128?>
+        crw-ck*?8?
+        ccl-crw\?8?
+        ccl-ck+ccl\?2?
+        q2-crw*?2?
+        q2-q2\?2?
+        if<q2.crw>
+            ccl-ccl-?1?
+        end
+        a-ccl\cz-kx0
+        q-crw\cz-ky0
+        shape<a q cz cz ?0? ?255?>
+        ck-ck-?1?
+    stop
+    pad-cz*?12?-?1?
+    sz-cz+pad+pad
+    rad-sz*?2?
+    / apple with a stalk, leaf and shine
+    px1-apl*?16?
+    py1-px1\?16?
+    px1-apl+py1\cz-kx0-pad
+    py1-apl*?16?\cz-ky0-pad
+    ink<?255? ?96? ?72?>
+    ink2<?190? ?30? ?30?>
+    shape<px1 py1 sz sz rad ?255?>
+    ink<?255? ?255? ?255?>
+    ew-sz*?4?
+    a-px1-ew
+    q-py1-ew
+    u-ew*?2?
+    shape<a q ew ew u ?170?>
+    ink<?90? ?60? ?20?>
+    a-cz*?2?-px1+pad
+    q-py1+pad
+    u-pad-?1?
+    t-pad\?2?-?2?
+    shape<a q u t ?0? ?255?>
+    ink<?40? ?140? ?40?>
+    a-a-u
+    shape<a q ew u ?1? ?255?>
+    / body from the tail up, joined into one shape
+    ck-len
+    keep<ck}?0?>
+        ck-ck+?1?
+        grant<segpos ck>
+        q2-ck*?2?
+        cg2-?128?+q2
+        cb2-?250?+q2
+        ink<?66? cg2 cb2>
+        t2-len+?1?
+        if<ck,t2>
+            px3-px1-px2*?2?
+            py3-py1-py2*?2?
+            shape<px3 py3 sz sz ?0? ?255?>
+        end
+        shape<px1 py1 sz sz rad ?255?>
+        px2-px1
+        py2-py1
+    stop
+    / eyes look where you are going
+    ew-cz*?3?
+    rad-ew*?2?
+    ex1-px1-rad
+    ey1-py1-rad
+    ex2-ex1
+    ey2-ey1
+    u-sz+ew+rad
+    if<dir.?0?>
+        ex2-ex1-u
+    end
+    if<dir.?2?>
+        ex2-ex1-u
+        ey1-py1-sz+ew+rad
+        ey2-ey1
+    end
+    if<dir.?1?>
+        ex1-px1-sz+ew+rad
+        ex2-ex1
+        ey2-ey1-u
+    end
+    if<dir.?3?>
+        ey2-ey1-u
+    end
+    ink<?255? ?255? ?255?>
+    shape<ex1 ey1 ew ew rad ?255?>
+    shape<ex2 ey2 ew ew rad ?255?>
+    ink<?20? ?20? ?40?>
+    u-ew*?4?
+    t-ew*?2?
+    a-ex1-u
+    q-ey1-u
+    shape<a q t t u ?255?>
+    a-ex2-u
+    q-ey2-u
+    shape<a q t t u ?255?>
+    if<sng,?1?>
+        ink<?10? ?14? ?24?>
+        a-pw+?250?*?2?-kx0
+        q-pw*?2?-ky0+?36?
+        shape<a q ?250? ?72? ?12? ?205?>
+        ink<?255? ?255? ?255?>
+        a-a-?18?
+        t-q-?14?
+        u-q-?42?
+        if<sng.?0?>
+            label<a t !Snake!>
+            label<a u !Arrows to start!>
+        end
+        if<sng.?2?>
+            label<a t !Paused!>
+            label<a u !Space to resume!>
+        end
+        if<sng.?3?>
+            label<a t !Game over!>
+            label<a u !Space to retry!>
+        end
+        if<sng.?4?>
+            label<a t !You win!>
+            label<a u !Space to replay!>
         end
     end
 seal
@@ -786,42 +1058,76 @@ forge<pair d2 gx gy>
     gx-gx-?30?
     grant<seg d2 gx gy>
 seal
-forge<draw>
-    a-wx-?6?
-    q-wy-?6?
-    ink<?17? ?17? ?17?>
-    shape<a q ww wh ?0? ?255?>
-    ink<?192? ?192? ?192?>
-    shape<wx wy ww wh ?0? ?255?>
-    ink<?110? ?110? ?110?>
-    if<top.n>
-        ink<?10? ?36? ?106?>
+forge<btn px1 px2>
+    py1-wy-?4?
+    ink<?255? ?255? ?255?>
+    shape<px1 py1 ?21? ?21? ?4? ?255?>
+    ink<?80? ?140? ?250?>
+    ink2<?24? ?74? ?200?>
+    if<px2.?1?>
+        ink<?240? ?130? ?96?>
+        ink2<?190? ?50? ?20?>
     end
-    shape<wx wy ww ?28? ?0? ?255?>
-    a-wx-?8?
+    px1-px1-?1?
+    py1-py1-?1?
+    shape<px1 py1 ?19? ?19? ?3? ?255?>
+seal
+forge<draw>
+    ink<?0? ?0? ?0?>
+    a-wx-?5?
     q-wy-?5?
+    shape<a q ww wh ?8? ?60?>
+    ink<?8? ?80? ?216?>
+    if<top,n>
+        ink<?122? ?150? ?223?>
+    end
+    shape<wx wy ww wh ?8? ?255?>
+    ink<?236? ?233? ?216?>
+    a-wx-?3?
+    q-wy-?28?
+    u-ww+?6?
+    t-wh+?31?
+    shape<a q u t ?0? ?255?>
+    ink<?9? ?108? ?252?>
+    ink2<?0? ?66? ?190?>
+    if<top,n>
+        ink<?140? ?168? ?232?>
+        ink2<?110? ?138? ?210?>
+    end
+    shape<wx wy ww ?28? ?8? ?255?>
+    q-wy-?18?
+    t-?10?
+    shape<wx q ww t ?0? ?255?>
+    ink<?110? ?176? ?255?>
+    a-wx-?8?
+    q-wy-?2?
+    u-ww+?16?
+    shape<a q u ?2? ?0? ?150?>
     ink<?255? ?255? ?255?>
     w-n
     grant<title>
-    ink<?64? ?64? ?64?>
-    a-wx-ww+?74?
-    q-wy-?4?
-    shape<a q ?22? ?20? ?0? ?255?>
-    a-a-?24?
-    shape<a q ?22? ?20? ?0? ?255?>
-    a-a-?24?
-    ink<?192? ?32? ?32?>
-    shape<a q ?22? ?20? ?0? ?255?>
+    a-wx-ww+?73?
+    grant<btn a ?0?>
+    a-wx-ww+?49?
+    grant<btn a ?0?>
+    a-wx-ww+?25?
+    grant<btn a ?1?>
     ink<?255? ?255? ?255?>
     a-wx-ww+?68?
-    q-wy-?2?
-    label<a q !_!>
+    q-wy-?18?
+    shape<a q ?8? ?3? ?0? ?255?>
     a-wx-ww+?43?
-    q-wy-?9?
-    shape<a q ?10? ?10? ?0? ?255?>
+    q-wy-?8?
+    shape<a q ?11? ?3? ?0? ?255?>
+    shape<a q ?2? ?11? ?0? ?255?>
+    q-q-?9?
+    shape<a q ?11? ?2? ?0? ?255?>
+    a-a-?9?
+    q-wy-?8?
+    shape<a q ?2? ?11? ?0? ?255?>
     a-wx-ww+?20?
-    q-wy-?5?
-    label<a q !X!>
+    q-wy-?6?
+    label<a q !x!>
     a-wx-?8?
     q-wy-?36?
     u-ww+?16?
@@ -831,28 +1137,56 @@ forge<draw>
     ink<?0? ?0? ?0?>
     a-wx-?16?
     if<n.?0?>
+        ink<?122? ?161? ?230?>
+        ink2<?99? ?117? ?214?>
+        a-wx-?3?
+        q-wy-?28?
+        t-wh+?31?
+        shape<a q ?151? t ?0? ?255?>
+        ink<?255? ?255? ?255?>
+        ink2<?198? ?211? ?247?>
+        a-wx-?12?
+        q-wy-?38?
+        shape<a q ?134? ?24? ?5? ?255?>
+        ink<?214? ?223? ?247?>
+        q-wy-?62?
+        shape<a q ?134? ?80? ?0? ?255?>
+        ink<?33? ?93? ?198?>
+        a-wx-?20?
+        q-wy-?41?
+        label<a q !File tasks!>
+        q-wy-?71?
+        label<a q !New file!>
+        q-q-?22?
+        label<a q !Rename!>
+        q-q-?22?
+        if<dc.sel anb sel{?8?>
+            ink<?200? ?30? ?30?>
+            label<a q !Sure?!>
+        else
+            label<a q !Delete!>
+        end
         j-?0?
         keep<j{?8?>
             q-j\?22?-wy-?42?
+            ink<?0? ?0? ?0?>
             if<j.sel>
-                ink<?184? ?214? ?242?>
+                ink<?49? ?106? ?197?>
                 if<rn.?1?>
                     ink<?255? ?220? ?120?>
                 end
                 u-q+?2?
+                a-wx-?160?
                 shape<a u ?150? ?20? ?0? ?255?>
+                ink<?255? ?255? ?255?>
+                if<rn.?1?>
+                    ink<?0? ?0? ?0?>
+                end
             end
-            ink<?0? ?0? ?0?>
+            a-wx-?164?
             grant<name j a q>
             j-j-?1?
         stop
-        q-wy-?228?
-        label<a q !New   Rename   Delete!>
-        if<dc.sel anb sel{?8?>
-            q-q-?22?
-            ink<?200? ?30? ?30?>
-            label<a q !Click Delete again!>
-        end
     end
     if<n.?1? ro n.?2?>
         q-wy-?40?
@@ -883,39 +1217,7 @@ forge<draw>
         end
     end
     if<n.?3?>
-        u-ww+?20?*?16?
-        t-wh+?48?*?14?
-        if<t{u>
-            u-t
-        end
-        q-ap*?16?
-        a-q\?16?
-        a-ap+a\u-wx-?10?
-        q-q\u-wy-?38?
-        t-u+?1?
-        ink<?192? ?32? ?32?>
-        shape<a q t t ?0? ?255?>
-        ink<?30? ?123? ?74?>
-        i-?0?
-        keep<i{len>
-            o-head-?256?+i
-            q-o*?256?
-            q-q\?256?
-            o-o+q-?6400?
-            v-peek<o>
-            q-v*?16?
-            a-q\?16?
-            a-v+a\u-wx-?10?
-            q-q\u-wy-?38?
-            shape<a q t t ?0? ?255?>
-            i-i-?1?
-        stop
-        if<dead.?1?>
-            ink<?0? ?0? ?0?>
-            a-wx-?20?
-            q-wy-?44?
-            label<a q !Game over - press r!>
-        end
+        grant<snake>
     end
     if<n.?4?>
         gx-wx-?24?
@@ -1118,6 +1420,102 @@ forge<draw>
         shape<a q ?12? ?12? ?0? ?255?>
     end
 seal
+/ a 44x44 app tile
+forge<tile px1 py1>
+    ink<?0? ?0? ?0?>
+    px2-px1-?2?
+    py2-py1-?3?
+    shape<px2 py2 ?44? ?44? ?11? ?70?>
+    shape<px1 py1 ?44? ?44? ?11? ?255?>
+seal
+/ draws a small filled box inside the current tile
+forge<dot ex1 ey1 ex2 ey2>
+    px2-px1-ex1
+    py2-py1-ey1
+    shape<px2 py2 ex2 ey2 ?2? ?255?>
+seal
+forge<icon pw px1 py1>
+    ink<?60? ?70? ?90?>
+    if<pw.?0?>
+        ink<?90? ?170? ?255?>
+        ink2<?40? ?100? ?210?>
+        grant<tile px1 py1>
+        ink<?255? ?214? ?90?>
+        grant<dot ?9? ?12? ?12? ?6?>
+        grant<dot ?9? ?16? ?26? ?17?>
+    end
+    if<pw.?1?>
+        ink<?255? ?208? ?90?>
+        ink2<?240? ?150? ?40?>
+        grant<tile px1 py1>
+        ink<?255? ?255? ?255?>
+        grant<dot ?11? ?8? ?22? ?28?>
+        ink<?150? ?110? ?60?>
+        grant<dot ?15? ?15? ?14? ?2?>
+        grant<dot ?15? ?21? ?14? ?2?>
+        grant<dot ?15? ?27? ?10? ?2?>
+    end
+    if<pw.?2?>
+        ink<?58? ?54? ?90?>
+        ink2<?24? ?24? ?40?>
+        grant<tile px1 py1>
+        ink<?245? ?110? ?160?>
+        grant<dot ?9? ?12? ?14? ?3?>
+        ink<?137? ?220? ?235?>
+        grant<dot ?15? ?19? ?18? ?3?>
+        ink<?166? ?227? ?161?>
+        grant<dot ?15? ?26? ?11? ?3?>
+        grant<dot ?9? ?33? ?16? ?3?>
+    end
+    if<pw.?3?>
+        ink<?170? ?215? ?81?>
+        ink2<?110? ?165? ?50?>
+        grant<tile px1 py1>
+        ink<?66? ?110? ?240?>
+        grant<dot ?8? ?28? ?20? ?8?>
+        grant<dot ?20? ?14? ?8? ?22?>
+        grant<dot ?20? ?10? ?16? ?9?>
+        ink<?230? ?60? ?50?>
+        grant<dot ?8? ?9? ?8? ?8?>
+    end
+    if<pw.?4?>
+        ink<?110? ?118? ?136?>
+        ink2<?60? ?66? ?82?>
+        grant<tile px1 py1>
+        ink<?220? ?240? ?230?>
+        grant<dot ?9? ?7? ?26? ?9?>
+        ink<?255? ?255? ?255?>
+        grant<dot ?9? ?20? ?6? ?6?>
+        grant<dot ?19? ?20? ?6? ?6?>
+        grant<dot ?9? ?30? ?6? ?6?>
+        grant<dot ?19? ?30? ?6? ?6?>
+        ink<?255? ?150? ?50?>
+        grant<dot ?29? ?20? ?6? ?16?>
+    end
+    if<pw.?5?>
+        ink<?80? ?220? ?200?>
+        ink2<?20? ?140? ?140?>
+        grant<tile px1 py1>
+        ink<?255? ?255? ?255?>
+        px2-px1-?8?
+        py2-py1-?10?
+        shape<px2 py2 ?28? ?28? ?14? ?255?>
+        grant<dot ?19? ?4? ?6? ?6?>
+        ink<?30? ?90? ?100?>
+        grant<dot ?21? ?15? ?2? ?10?>
+        grant<dot ?21? ?23? ?8? ?2?>
+    end
+    if<pw.?6?>
+        ink<?52? ?58? ?70?>
+        ink2<?10? ?12? ?18?>
+        grant<tile px1 py1>
+        ink<?90? ?240? ?130?>
+        label<px1 py1 ! !>
+        px2-px1-?6?
+        py2-py1-?8?
+        label<px2 py2 !>_!>
+    end
+seal
 forge<tasks>
     kk-?0?
     ff-?0?
@@ -1303,6 +1701,9 @@ keep<n{?7?>
     poke<o ?0?>
     n-n-?1?
 stop
+poke<?1325? ?6?>
+poke<?1326? ?58?>
+poke<?1327? ?68?>
 npf-?9?
 cdf-?9?
 rn-?0?
@@ -1405,12 +1806,22 @@ keep<alive.?1?>
     if<blur.?1?>
         top-?9?
     end
-    h-?9?
-    if<menu}?0? anb menu{?3? anb mx{?204? anb my}.?562? anb my{?646?>
-        h-my+?562?*?28?
-    end
-    if<menu.?2? anb mx}.?208? anb mx{?378? anb my}.?450? anb my{?646?>
-        h-my+?450?*?28?-?3?
+    h-?99?
+    if<menu.?1? anb mx{?420?>
+        if<my}.?412? anb my{?604?>
+            h-my+?412?*?48?-?3?
+            if<mx}.?210?>
+                h-h-?4?
+            end
+        end
+        if<my}.?604? anb my{?646?>
+            if<mx}.?190? anb mx{?310?>
+                h-?1?
+            end
+            if<mx}.?310?>
+                h-?2?
+            end
+        end
     end
     if<menu.?3?>
         r-cmx-?204?
@@ -1496,7 +1907,7 @@ keep<alive.?1?>
             done-?1?
             menu-?0?
             if<h.?20?>
-                menu-?2?
+                menu-?1?
             end
             if<h.?21?>
                 grant<save>
@@ -1545,6 +1956,10 @@ keep<alive.?1?>
                 if<h}.?3? anb h{?10?>
                     m-h+?3?
                     grant<open m>
+                end
+                if<h.?10?>
+                    grant<playdoom>
+                    dirty-?1?
                 end
             end
         end
@@ -1643,21 +2058,14 @@ keep<alive.?1?>
                         if<rn.?1?>
                             grant<dirsave>
                         end
-                        row-my+t*?22?
-                        o-row\?16?-?7680?
-                        v-peek<o>
-                        if<row{?8? anb v,?0?>
-                            if<row.sel anb since{?30?>
-                                grant<openfile row>
+                        t-wx-?154?
+                        if<mx{t>
+                            row-?9?
+                            t-wy-?70?
+                            if<my}.t>
+                                row-my+t*?22?
                             end
-                            sel-row
-                            dc-?9?
-                            since-?0?
-                        end
-                        t-wy-?224?
-                        if<my}.t anb row}.?8?>
-                            t-wx-?64?
-                            if<mx{t>
+                            if<row.?0?>
                                 dc-?9?
                                 j-?0?
                                 row-?9?
@@ -1684,14 +2092,14 @@ keep<alive.?1?>
                                     fr-?1?
                                 end
                             else
-                                t-wx-?160?
                                 o-sel\?16?-?7680?
                                 v-peek<o>
                                 if<sel{?8? anb v,?0?>
-                                    if<mx{t>
+                                    if<row.?1?>
                                         rn-?1?
                                         fr-?1?
-                                    else
+                                    end
+                                    if<row.?2?>
                                         if<dc.sel>
                                             poke<o ?0?>
                                             grant<dirsave>
@@ -1710,6 +2118,18 @@ keep<alive.?1?>
                                         end
                                     end
                                 end
+                            end
+                        else
+                            row-my+t*?22?
+                            o-row\?16?-?7680?
+                            v-peek<o>
+                            if<row{?8? anb v,?0?>
+                                if<row.sel anb since{?30?>
+                                    grant<openfile row>
+                                end
+                                sel-row
+                                dc-?9?
+                                since-?0?
                             end
                         end
                     end
@@ -1770,6 +2190,16 @@ keep<alive.?1?>
                     end
                 end
             end
+        end
+        if<done.?0? anb mx}.?122? anb mx{.?242? anb my{?90?>
+            done-?1?
+            grant<clearsel>
+            if<last.?8? anb since{?30?>
+                grant<playdoom>
+            end
+            last-?8?
+            since-?0?
+            dirty-?1?
         end
         if<done.?0?>
             done-?1?
@@ -1844,13 +2274,15 @@ keep<alive.?1?>
             mnh-?20?
             if<n.?0?>
                 mnh-?34?
+                mnw-?42?
             end
             if<n.?1? ro n.?2?>
                 mnw-?42?
                 mnh-?22?
             end
             if<n.?3?>
-                mnh-?24?
+                mnh-?34?
+                mnw-?40?
             end
             if<n.?4?>
                 mnh-?30?
@@ -1950,17 +2382,33 @@ keep<alive.?1?>
             cdp-p
         end
         if<top.?3?>
+            nd-?9?
             if<c.?119? ro sc.?72?>
-                dir-?0?
+                nd-?0?
             end
             if<c.?100? ro sc.?77?>
-                dir-?1?
+                nd-?1?
             end
             if<c.?115? ro sc.?80?>
-                dir-?2?
+                nd-?2?
             end
             if<c.?97? ro sc.?75?>
-                dir-?3?
+                nd-?3?
+            end
+            if<nd{?4? anb sng{?3?>
+                grant<turn nd>
+                sng-?1?
+            end
+            if<c.?32?>
+                if<sng}.?3?>
+                    grant<reset>
+                else
+                    if<sng.?1?>
+                        sng-?2?
+                    else
+                        sng-?1?
+                    end
+                end
             end
             if<c.?114?>
                 grant<reset>
@@ -1981,13 +2429,24 @@ keep<alive.?1?>
         stop
         dirty-?1?
     end
-    if<top.?3? anb dead.?0?>
-        tick-tick-?1?
-        if<tick}.?9?>
-            tick-?0?
+    if<top,?3? anb sng.?1?>
+        sng-?2?
+        dirty-?1?
+    end
+    if<sng.?1?>
+        tk2-tk2-sd
+        spd-pts*?6?
+        if<spd}?5?>
+            spd-?5?
+        end
+        spd-?9?+spd
+        if<tk2}.spd>
+            tk2-?0?
             grant<step>
             dirty-?1?
         end
+    else
+        tk2-?0?
     end
     if<req.?1?>
         grant<runcode>
@@ -2037,7 +2496,6 @@ keep<alive.?1?>
         end
         ink<cr cg cb>
         shape<?0? ?0? ?1360? ?648? ?0? ?255?>
-        / logo: circle in a circle with KA
         ink<?255? ?255? ?255?>
         shape<?590? ?230? ?180? ?180? ?90? ?255?>
         ink<cr cg cb>
@@ -2060,11 +2518,7 @@ keep<alive.?1?>
                 ink<?255? ?255? ?255?>
                 grant<frame ?0? t ?121? ?78?>
             end
-            ink<?192? ?192? ?192?>
-            shape<?36? q ?44? ?44? ?4? ?255?>
-            ink<?10? ?36? ?106?>
-            u-q-?5?
-            shape<?41? u ?34? ?12? ?0? ?255?>
+            grant<icon ic ?36? q>
             q-q-?48?
             ink<?255? ?255? ?255?>
             w-ic
@@ -2092,6 +2546,15 @@ keep<alive.?1?>
             grant<title>
             ic-ic-?1?
         stop
+        ink<?0? ?0? ?0?>
+        shape<?162? ?15? ?44? ?44? ?11? ?70?>
+        ink<?200? ?50? ?30?>
+        ink2<?90? ?10? ?10?>
+        shape<?160? ?12? ?44? ?44? ?11? ?255?>
+        ink<?255? ?220? ?120?>
+        label<?168? ?25? !DM!>
+        ink<?255? ?255? ?255?>
+        label<?158? ?60? !Doom!>
         zi-?0?
         keep<zi{?7?>
             o-zi-?1360?
@@ -2110,12 +2573,20 @@ keep<alive.?1?>
             ink<?255? ?255? ?255?>
             grant<frame e0 f0 w1 h1>
         end
-        ink<?192? ?192? ?192?>
+        ink<?49? ?106? ?230?>
+        ink2<?30? ?76? ?176?>
         shape<?0? ?648? ?1360? ?32? ?0? ?255?>
-        ink<?64? ?64? ?64?>
-        shape<?4? ?652? ?88? ?24? ?0? ?255?>
+        ink<?90? ?154? ?250?>
+        shape<?0? ?649? ?1360? ?2? ?0? ?255?>
+        ink<?30? ?150? ?236?>
+        ink2<?16? ?110? ?200?>
+        shape<?1250? ?649? ?110? ?31? ?0? ?255?>
+        ink<?94? ?184? ?80?>
+        ink2<?40? ?120? ?34?>
+        shape<?0? ?649? ?96? ?31? ?13? ?255?>
+        shape<?0? ?649? ?20? ?31? ?0? ?255?>
         ink<?255? ?255? ?255?>
-        label<?24? ?655? !KOVA!>
+        label<?24? ?655? !start!>
         grant<tasks>
         kk-?0?
         keep<kk{nt>
@@ -2123,11 +2594,13 @@ keep<alive.?1?>
             n-peek<o>
             grant<load>
             a-kk\?130?-?100?
-            ink<?150? ?150? ?150?>
+            ink<?60? ?130? ?244?>
+            ink2<?44? ?108? ?220?>
             if<top.n>
-                ink<?10? ?36? ?106?>
+                ink<?26? ?70? ?160?>
+                ink2<?36? ?90? ?190?>
             end
-            shape<a ?652? ?126? ?24? ?0? ?255?>
+            shape<a ?652? ?126? ?24? ?4? ?255?>
             ink<?255? ?255? ?255?>
             a-a-?6?
             w-n
@@ -2138,10 +2611,10 @@ keep<alive.?1?>
         if<menu.?3?>
             a-cmx+?2?
             q-cmy+?2?
-            shape<a q ?208? ?144? ?0? ?255?>
-            ink<?192? ?192? ?192?>
-            shape<cmx cmy ?204? ?140? ?0? ?255?>
-            ink<?10? ?36? ?106?>
+            shape<a q ?208? ?144? ?10? ?90?>
+            ink<?252? ?252? ?252?>
+            shape<cmx cmy ?204? ?140? ?8? ?250?>
+            ink<?49? ?106? ?197?>
             if<hov}.?20? anb hov{?25?>
                 q-hov+?20?\?28?-cmy
                 shape<cmx q ?204? ?28? ?0? ?255?>
@@ -2163,44 +2636,99 @@ keep<alive.?1?>
             grant<hl ?24?>
             label<a q !Close all!>
         end
-        if<menu}?0? anb menu{?3?>
-            shape<?2? ?558? ?204? ?90? ?0? ?255?>
-            ink<?192? ?192? ?192?>
-            shape<?4? ?560? ?200? ?88? ?0? ?255?>
-            ink<?10? ?36? ?106?>
-            if<hov{?3?>
-                b-hov\?28?-?562?
-                shape<?4? b ?200? ?28? ?0? ?255?>
-            end
-            grant<hl ?0?>
-            label<?12? ?567? !Applications!>
-            grant<hl ?1?>
-            label<?12? ?595? !Change color!>
-            grant<hl ?2?>
-            label<?12? ?623? !Shut down!>
-            if<menu.?2?>
-                ink<?192? ?192? ?192?>
-                shape<?208? ?448? ?170? ?200? ?0? ?255?>
-                if<hov}.?3? anb hov{?10?>
-                    q-hov+?3?\?28?-?450?
-                    ink<?10? ?36? ?106?>
-                    shape<?208? q ?170? ?28? ?0? ?255?>
+        if<menu.?1?>
+            ink<?0? ?0? ?0?>
+            shape<?6? ?366? ?420? ?282? ?10? ?70?>
+            ink<?38? ?120? ?232?>
+            ink2<?22? ?88? ?200?>
+            shape<?0? ?360? ?420? ?288? ?10? ?255?>
+            ink<?255? ?255? ?255?>
+            shape<?10? ?366? ?40? ?40? ?5? ?255?>
+            ink<?255? ?150? ?40?>
+            shape<?13? ?369? ?34? ?34? ?4? ?255?>
+            ink<?255? ?255? ?255?>
+            label<?18? ?377? !KA!>
+            label<?62? ?377? !KOVA user!>
+            shape<?2? ?412? ?208? ?192? ?0? ?255?>
+            ink<?211? ?229? ?250?>
+            shape<?210? ?412? ?208? ?192? ?0? ?255?>
+            ink<?255? ?150? ?40?>
+            shape<?2? ?410? ?416? ?2? ?0? ?255?>
+            if<hov}.?3? anb hov{?11?>
+                ck-hov+?3?
+                a-?2?
+                if<ck}.?4?>
+                    ck-ck+?4?
+                    a-?210?
                 end
-                grant<hl ?3?>
-                label<?216? ?455? !Files!>
-                grant<hl ?4?>
-                label<?216? ?483? !Notepad!>
-                grant<hl ?5?>
-                label<?216? ?511? !Code Editor!>
-                grant<hl ?6?>
-                label<?216? ?539? !Snake!>
-                grant<hl ?7?>
-                label<?216? ?567? !Calculator!>
-                grant<hl ?8?>
-                label<?216? ?595? !Stopwatch!>
-                grant<hl ?9?>
-                label<?216? ?623? !Terminal!>
+                q-ck\?48?-?412?
+                ink<?49? ?106? ?197?>
+                shape<a q ?208? ?48? ?0? ?255?>
             end
+            ic-?0?
+            keep<ic{?8?>
+                a-?8?
+                crw-ic
+                if<ic}.?4?>
+                    a-?216?
+                    crw-ic+?4?
+                end
+                q-crw\?48?-?414?
+                if<ic.?7?>
+                    ink<?200? ?50? ?30?>
+                    shape<a q ?44? ?44? ?11? ?255?>
+                    ink<?255? ?220? ?120?>
+                    ccl-a-?8?
+                    ck-q-?13?
+                    label<ccl ck !DM!>
+                else
+                    grant<icon ic a q>
+                end
+                ck-ic-?3?
+                grant<hl ck>
+                a-a-?52?
+                q-q-?13?
+                w-ic
+                if<ic.?0?>
+                    label<a q !Files!>
+                end
+                if<ic.?1?>
+                    label<a q !Notepad!>
+                end
+                if<ic.?2?>
+                    label<a q !Code!>
+                end
+                if<ic.?3?>
+                    label<a q !Snake!>
+                end
+                if<ic.?4?>
+                    label<a q !Calculator!>
+                end
+                if<ic.?5?>
+                    label<a q !Stopwatch!>
+                end
+                if<ic.?6?>
+                    label<a q !Terminal!>
+                end
+                if<ic.?7?>
+                    label<a q !Doom!>
+                end
+                ic-ic-?1?
+            stop
+            ink<?240? ?160? ?30?>
+            shape<?198? ?615? ?22? ?22? ?4? ?255?>
+            ink<?220? ?60? ?40?>
+            shape<?318? ?615? ?22? ?22? ?4? ?255?>
+            ink<?255? ?255? ?255?>
+            if<hov.?1?>
+                ink<?255? ?220? ?120?>
+            end
+            label<?226? ?617? !Color!>
+            ink<?255? ?255? ?255?>
+            if<hov.?2?>
+                ink<?255? ?220? ?120?>
+            end
+            label<?346? ?617? !Off!>
         end
         flip>
         dirty-?0?
