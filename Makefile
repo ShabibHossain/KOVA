@@ -1,6 +1,9 @@
 SRC ?= os/kernel.kva
 APPS := $(patsubst apps/%.kva,build/%.kvex,$(wildcard apps/*.kva)) $(patsubst apps/%.asm,build/%.kvex,$(wildcard apps/*.asm))
 
+# Doom goes on the disk only if the shareware WAD is there
+DOOM := $(if $(wildcard doom/doom1.wad),build/doom.blob)
+
 all: build/os.img
 
 build:
@@ -21,8 +24,11 @@ build/%.kvex: apps/%.kva build/kovac compiler/gfx.inc compiler/run.inc
 build/%.kvex: apps/%.asm | build
 	nasm -f bin $< -o $@
 
-build/os.img: build/os.bin $(APPS) tools/mkdisk.py
-	python3 tools/mkdisk.py $@ build/os.bin $(APPS)
+build/doom.blob: doom/port/build.sh doom/port/start.S doom/port/link.ld doom/port/platform.c doom/port/libc.c doom/doom1.wad | build
+	./doom/port/build.sh
+
+build/os.img: build/os.bin $(APPS) $(DOOM) tools/mkdisk.py
+	python3 tools/mkdisk.py $@ build/os.bin $(APPS) $(DOOM)
 
 run: build/os.img
 	python3 tools/run.py $<

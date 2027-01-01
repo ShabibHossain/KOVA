@@ -1069,7 +1069,7 @@ forge<draw>
             stop
         end
         if<tm.?1?>
-            label<x y !help   ls   clear   off!>
+            label<x y !help  ls  clear  doom  off!>
             y-y-?18?
             label<x y !cat FILE!>
             y-y-?18?
@@ -1092,6 +1092,9 @@ forge<draw>
         end
         if<tm.?4?>
             label<x y !no such file, try ls!>
+        end
+        if<tm.?5?>
+            label<x y !Doom is not on this disk!>
         end
         y-wy-wh+?24?
         x-wx-?16?
@@ -1183,6 +1186,13 @@ forge<findarg>
         j-j-?1?
     stop
 seal
+/ leaves KOVA for good; coming back is a reboot. Returns only if the disk has no Doom
+forge<playdoom>
+    grant<save>
+    mouseoff>
+    doom>
+    mouse>
+seal
 forge<command>
     hh-?0?
     ap-?0?
@@ -1215,6 +1225,11 @@ forge<command>
         end
         if<hh.?44399?>
             off>
+        end
+        if<hh.?9129?>
+            tm-?0?
+            grant<playdoom>
+            tm-?5?
         end
         if<hh.?8763?>
             tm-?0?

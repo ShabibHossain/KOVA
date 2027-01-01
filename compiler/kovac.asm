@@ -287,6 +287,14 @@ line:
     say "call gfxon",10
     jmp endline
 .g3:
+    cmp dword [rbx], "doom"
+    jne .g3b
+    cmp byte [rbx+4], '>'
+    jne .g3b
+    add rbx, 5
+    say "call doomboot",10
+    jmp endline
+.g3b:
     cmp dword [rbx], "flip"
     jne .g4
     cmp byte [rbx+4], '>'

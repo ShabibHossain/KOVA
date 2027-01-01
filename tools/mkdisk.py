@@ -3,6 +3,8 @@
 # sector 0-64: OS, sector 65: app names (16 bytes each), then 128-sector slots per app (120 used)
 import os, sys
 out, osbin, apps = sys.argv[1], sys.argv[2], sys.argv[3:]
+blobs = [a for a in apps if a.endswith(".blob")]    # Doom, kept at sector 2048
+apps = [a for a in apps if a not in blobs]
 assert len(apps) <= 7, "too many apps"
 img = bytearray(open(osbin, "rb").read())
 assert len(img) == 65 * 512, "OS image has the wrong size"
@@ -19,7 +21,7 @@ img += names + body
 img += bytes(max(0, 1 << 20 - 0) - len(img))
 if os.path.exists(out):        # keep the user's saved files
     old = open(out, "rb").read()
-    img[1024 * 512 :] = old[1024 * 512 :]
+    img[1024 * 512 :] = old[1024 * 512 : 1 << 20]
 # file system: 16-byte names in sector 1056, file k is the 4 sectors from 1024 + 4k
 DIR = 1056 * 512
 if not any(img[DIR : DIR + 128]):
@@ -34,4 +36,6 @@ if not any(img[DIR : DIR + 128]):
         if data:
             at = (1024 + 4 * k) * 512
             img[at : at + len(data[k])] = data[k]
+for b in blobs:
+    img += open(b, "rb").read()     # starts at 1 MB = sector 2048
 open(out, "wb").write(img)

@@ -558,3 +558,4 @@ mb dw 0
 font dd 0
 lfb dd 0
 %include 'compiler/run.inc'
+%include 'compiler/doom.inc'
